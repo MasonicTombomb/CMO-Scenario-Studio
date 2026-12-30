@@ -174,6 +174,14 @@ class MapPage(Page):
         m.message.connect(lambda t: ctx.status(t, 8000))
         self.doc.selected.connect(self._selected)
         self._tile_source(self.tile_combo.currentText())
+        self.map.viewpoint = self.current_side
+        self.side_combo.currentIndexChanged.connect(lambda *_: self.map.update())
+        self.apply_symbology()
+
+    def apply_symbology(self) -> None:
+        """Draw unit markers the way the Settings say: side-coloured shapes or NATO / APP-6 style frames."""
+        self.map.symbology = self.ctx.settings.symbology
+        self.map.update()
 
     # ------------------------------------------------------------------ refresh
     def refresh(self) -> None:

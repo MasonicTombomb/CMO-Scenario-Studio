@@ -26,6 +26,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from . import APP_NAME, ORG_NAME
     from .settings import AppSettings
+    from .ui.dialogs import terms_accepted
     from .ui.main_window import MainWindow
     from .ui.theme import apply_dark_theme
 
@@ -48,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
     settings = AppSettings()
     if args.cmo:
         settings.cmo_dir = args.cmo
+    if not terms_accepted(settings):   # nothing goes online (map tiles, update check) before the terms are accepted
+        return 0
     win = MainWindow(settings)
     win.show()
     if args.project:

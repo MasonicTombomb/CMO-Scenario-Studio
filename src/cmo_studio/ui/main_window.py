@@ -18,7 +18,7 @@ from ..model.project import FORMAT_VERSION, PROJECT_SUFFIX, Project, Unit, new_p
 from ..paths import docs_dir, examples_dir, is_frozen
 from ..settings import AppSettings
 from .db_browser import DBBrowser, DBManager
-from .dialogs import AboutDialog, IssuesPanel, NewProjectDialog, SettingsDialog
+from .dialogs import AboutDialog, IssuesPanel, NewProjectDialog, SettingsDialog, TermsDialog
 from .document import (ProjectDocument, autosave_path, file_stamp, mark_clean_exit, newer_autosave, recoverable_untitled,
                        remove_file, untitled_autosave_path)
 from .pages.areas_page import AreasPage
@@ -257,6 +257,7 @@ class MainWindow(QMainWindow):
         self._action(h, "Check for updates...", lambda: self.updater.check(manual=True))
         self._action(h, "Release notes (GitHub)", lambda: QDesktopServices.openUrl(QUrl(RELEASES_PAGE)))
         h.addSeparator()
+        self._action(h, "Terms, privacy and licence...", lambda: TermsDialog(self).exec())
         self._action(h, "About", lambda: AboutDialog(self).exec())
 
     def _fill_recent(self):
@@ -681,6 +682,7 @@ class MainWindow(QMainWindow):
                 self.dbm.open(latest)
             self.db_browser.refresh_db_list()
             self._restart_autosave()
+            self.map_page.apply_symbology()
             self.doc.reset.emit()
 
     def _first_run(self):

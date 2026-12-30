@@ -152,6 +152,25 @@ class AppSettings:
         self.q.setValue("check_updates", bool(v))
 
     @property
+    def symbology(self) -> str:
+        """Unit markers on the map: "studio" (side-coloured shapes) or "nato" (APP-6 style frames)."""
+        v = self._get("symbology", "studio")
+        return v if v in ("studio", "nato") else "studio"
+
+    @symbology.setter
+    def symbology(self, v: str) -> None:
+        self.q.setValue("symbology", v if v in ("studio", "nato") else "studio")
+
+    @property
+    def accepted_terms(self) -> str:
+        """The version of the terms, privacy notice and licence the user accepted ("" = none yet)."""
+        return self._get("accepted_terms", "") or ""
+
+    @accepted_terms.setter
+    def accepted_terms(self, v: str) -> None:
+        self.q.setValue("accepted_terms", v)
+
+    @property
     def skipped_version(self) -> str:
         return self._get("skipped_version", "") or ""
 

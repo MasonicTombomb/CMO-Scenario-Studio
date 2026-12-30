@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import QWidget
 
 from ...geo import TILE, bearing_deg, distance_km, from_world, to_world, world_size
 from ...model.project import Project
+from . import symbols
 from .tiles import TileCache
 
 
@@ -65,6 +66,8 @@ class MapWidget(QWidget):
         self.selected = ""
         self.hidden_sides: set[str] = set()
         self.show_labels = True
+        self.symbology = "studio"       # "studio" (side-coloured shapes) or "nato" (APP-6 style frames)
+        self.viewpoint = lambda: ""      # side id the map is viewed as: sets friendly / hostile in NATO symbols
         self.show_zones = True
         self.show_rps = True
         self.show_grid = False
@@ -377,6 +380,44 @@ class MapWidget(QWidget):
             path.addRect(QRectF(-s * 0.8, -s * 0.8, s * 1.6, s * 1.6))
         return path
 
+    def _paint_studio_unit(self, p: QPainter, u, q: QPointF, size: float, sel: bool, col: QColor) -> None:
+        path = self._unit_path(u.type, size)
+        p.save()
+        p.translate(q)
+        if u.type in ("Aircraft",) and u.heading is not None:
+            p.rotate(u.heading)
+        fill = QColor(col)
+        if u.reserve:
+            fill.setAlpha(90)
+        p.setBrush(QBrush(fill))
+        pen = QPen(QColor("#ffffff") if sel else QColor("#0b0b0b"), 2 if sel else 1)
+        if u.reserve:
+            pen.setStyle(Qt.PenStyle.DashLine)
+        p.setPen(pen)
+        p.drawPath(path)
+        p.restore()
+
+    def _paint_nato_unit(self, p: QPainter, u, q: QPointF, size: float, sel: bool) -> None:
+        aff = symbols.affiliation(self.project, u.side, self.viewpoint())
+        dim = symbols.dimension(u.type)
+        s = size * 1.3
+        fill = QColor(symbols.FILL[aff])
+        if u.reserve:
+            fill.setAlpha(110)
+        p.save()
+        p.translate(q)
+        p.setBrush(QBrush(fill))
+        pen = QPen(QColor("#ffffff") if sel else QColor("#000000"), 2.4 if sel else 1.4)
+        if u.reserve:
+            pen.setStyle(Qt.PenStyle.DashLine)
+        p.setPen(pen)
+        p.drawPath(symbols.frame_path(aff, dim, s))
+        if dim == symbols.AIR:
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.setPen(QPen(QColor("#000000"), 1.3))
+            p.drawPath(symbols.aircraft_glyph(s))
+        p.restore()
+
     def _paint_units(self, p: QPainter) -> None:
         hosted: dict[str, int] = {}
         for u in self.project.units:
@@ -405,21 +446,10 @@ class MapWidget(QWidget):
                 p.setBrush(Qt.BrushStyle.NoBrush)
                 p.drawEllipse(q, 12, 12)
             size = 8 if sel else 6.5
-            path = self._unit_path(u.type, size)
-            p.save()
-            p.translate(q)
-            if u.type in ("Aircraft",) and u.heading is not None:
-                p.rotate(u.heading)
-            fill = QColor(col)
-            if u.reserve:
-                fill.setAlpha(90)
-            p.setBrush(QBrush(fill))
-            pen = QPen(QColor("#ffffff") if sel else QColor("#0b0b0b"), 2 if sel else 1)
-            if u.reserve:
-                pen.setStyle(Qt.PenStyle.DashLine)
-            p.setPen(pen)
-            p.drawPath(path)
-            p.restore()
+            if self.symbology == "nato":
+                self._paint_nato_unit(p, u, q, size, sel)
+            else:
+                self._paint_studio_unit(p, u, q, size, sel, col)
             if hosted.get(u.id):
                 badge = str(hosted[u.id])
                 p.setBrush(QBrush(QColor("#111111")))

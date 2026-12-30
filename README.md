@@ -245,6 +245,12 @@ pytest
 
 Tests that need CMO (database, Lua) find it automatically or via `CMO_DIR`; they are skipped otherwise.
 
+## Terms, privacy and licence
+
+The first start shows the terms and asks you to accept them (again under *Help > Terms, privacy and licence...*). The
+text is in [TERMS.md](TERMS.md): free software under the MIT License with **no warranty**, no data collected about you,
+and internet use only for map tiles and the update check, both of which you can turn off.
+
 ## Disclaimer
 
 Not affiliated with or endorsed by Matrix Games, Slitherine or WarfareSims. *Command: Modern Operations* and its

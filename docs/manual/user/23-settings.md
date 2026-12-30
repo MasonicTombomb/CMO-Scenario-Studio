@@ -9,7 +9,23 @@ Open **File > Settings...**. The window is described in Chapter 2, *The first st
 | CMO folder | Where CMO is installed. **Browse...** to choose it, **Detect** to search Steam again. |
 | Autosave | Minutes between safety copies of your project, or *off*. |
 | Custom map tiles | The web address of your own map server, in `https://.../{z}/{x}/{y}.png` form. Then choose *Custom* in the map's **Map** box. |
+| Map symbols | How units are drawn on the map: *Studio colours* (the default) or *NATO / APP-6 style* (see Chapter 8). |
 | Updates | Whether to check GitHub for a new version at start-up. |
+
+## Terms, privacy and licence
+
+The first time you start the studio it shows its terms and asks you to accept them. You can read them again at any time
+under **Help > Terms, privacy and licence...**. In short:
+
+- The studio is free and open source (MIT License) and comes with **no warranty**. Keep your own backups.
+- It is not affiliated with Matrix Games, Slitherine or WarfareSims.
+- The author collects **no data about you**: no accounts, no analytics, no uploads of your projects.
+- It goes online only to fetch map tiles from the map provider you choose and, if ticked in Settings, to check GitHub
+  for a new version. Choose *None (offline grid)* for the map and untick the update check to stay fully offline.
+- If the terms change in a later version, the studio asks you to accept them again. If you choose **Decline and exit**,
+  it closes without going online.
+
+The full text is also in the file `TERMS.md` on GitHub.
 
 ## Updates
 

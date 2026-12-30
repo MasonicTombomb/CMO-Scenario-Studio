@@ -97,6 +97,15 @@ Each of these is one change: one [[Ctrl+Z]] undoes it.
 
 ## How things are drawn
 
+The table describes the default *Studio colours* markers. In **Settings > Map symbols** you can switch to
+**NATO / APP-6 style**: each unit gets a frame whose shape and colour show who it belongs to, the way NATO maps do.
+Blue is your own side, red is hostile, green is neutral and yellow is unknown. These come from the side postures
+(Chapter 7), as seen from the side chosen in **New objects on**: change that box and the colours follow. The shape of
+the frame shows where the unit operates: a dome for air, a bowl for submarines, a circle (or diamond, square, clover)
+for surface ships, and a rectangle (or diamond, square, clover) for ground units and bases. Aircraft also carry a
+small plane. Only the frame and the aircraft mark are drawn, not the full APP-6 icon set. The setting changes how the
+map looks and nothing else: it is not saved in the project or the export.
+
 | You see | It is |
 | --- | --- |
 | Coloured square, triangle or other symbol with a name | A unit, in its side's colour |

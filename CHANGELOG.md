@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **NATO / APP-6 map symbols.** A new *Map symbols* choice in Settings draws units as NATO-style frames: blue for your own
+  side, red for hostile, green for neutral and yellow for unknown (from the side postures, as seen from the side chosen
+  in *New objects on*), with the frame shape showing air, surface, subsurface or ground. Aircraft also show a small
+  plane. It only changes how the map looks; nothing is stored in the project or the export.
+- **Terms, privacy and licence.** The studio shows its terms the first time it starts and asks you to accept them
+  (*Help > Terms, privacy and licence...* shows them again). They state the MIT licence, that there is no warranty,
+  that no data about you is collected, and that the only internet use is map tiles and the update check. If you decline,
+  the studio closes without going online. The same text is in `TERMS.md`.
+
 ## 1.12.0 — 2026-12-30
 
 A friendlier-interface release. No project-format or export change: your existing projects and exported scenarios
