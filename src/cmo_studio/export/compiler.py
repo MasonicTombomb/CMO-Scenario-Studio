@@ -134,7 +134,8 @@ def condition_lua(project: Project, cond: Condition) -> Optional[str]:
     """Lua boolean expression for a guard, or None for a native (raw) condition."""
     p, t = cond.params, cond.type
     if t == "LuaExpression":
-        return f"({p.get('Expression') or 'true'})"
+        # newlines: a trailing '--' comment in the user's expression must not swallow the ')'
+        return f"(\n{p.get('Expression') or 'true'}\n)"
     if t == "FlagSet":
         return f"StudioFlag({lua_str(p.get('Key', ''))})"
     if t == "FlagNotSet":
