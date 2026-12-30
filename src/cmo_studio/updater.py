@@ -7,7 +7,7 @@ that the setup is signed by the same publisher, then runs it and quits; the setu
 Program Files and starts the new version. Portable (zip) copies and source checkouts are pointed at the release
 page instead.
 
-Only HTTPS URLs on github.com / githubusercontent.com are ever followed.
+Only HTTPS URLs whose host is one of ALLOWED_HOSTS (or a subdomain of one) are ever followed.
 """
 
 from __future__ import annotations
@@ -31,6 +31,12 @@ API_LATEST = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 RELEASES_PAGE = f"https://github.com/{GITHUB_REPO}/releases"
 ALLOWED_HOSTS = ("github.com", "api.github.com", "objects.githubusercontent.com",
                  "release-assets.githubusercontent.com", "github-releases.githubusercontent.com")
+# Optional publisher pin: Authenticode certificate thumbprints (hex, any case) that a downloaded installer must be
+# signed with. Empty (the default) means no pin: behaviour is unchanged and unsigned releases keep updating.
+PINNED_PUBLISHER_THUMBPRINTS: tuple[str, ...] = ()
+# Download size cap: the release's advertised asset size plus this margin; MAX_DOWNLOAD_BYTES when the size is unknown.
+DOWNLOAD_MARGIN = 16 * 1024 * 1024
+MAX_DOWNLOAD_BYTES = 500 * 1024 * 1024
 USER_AGENT = f"CMO-Scenario-Studio/{__version__} (+https://github.com/{GITHUB_REPO})"
 
 
@@ -151,8 +157,11 @@ def sha256_file(path: Path) -> str:
 
 
 def download(url: str, dest: Path, progress: Optional[Callable[[int, int], bool]] = None,
-             timeout: float = 30.0) -> Path:
-    """Download ``url`` to ``dest``. ``progress(done, total)`` may return False to cancel."""
+             timeout: float = 30.0, max_bytes: Optional[int] = None) -> Path:
+    """Download ``url`` to ``dest``. ``progress(done, total)`` may return False to cancel.
+
+    Aborts (and deletes the partial file) once more than ``max_bytes`` (default MAX_DOWNLOAD_BYTES) have arrived."""
+    limit = MAX_DOWNLOAD_BYTES if max_bytes is None else max_bytes
     tmp = dest.with_suffix(dest.suffix + ".part")
     try:
         with _open(url, timeout) as r, open(tmp, "wb") as f:
@@ -164,6 +173,8 @@ def download(url: str, dest: Path, progress: Optional[Callable[[int, int], bool]
                     break
                 f.write(chunk)
                 done += len(chunk)
+                if done > limit:
+                    raise UpdateError(f"The download is larger than expected (over {limit} bytes); aborted.")
                 if progress is not None and progress(done, total) is False:
                     raise UpdateError("Download cancelled.")
     except UpdateError:
@@ -181,6 +192,7 @@ def download(url: str, dest: Path, progress: Optional[Callable[[int, int], bool]
 class Signature:
     status: str          # 'Valid', 'NotSigned', 'HashMismatch', ... (PowerShell SignatureStatus) or 'Unknown'
     subject: str = ""
+    thumbprint: str = ""
 
     @property
     def valid(self) -> bool:
@@ -192,7 +204,8 @@ def authenticode(path: Path) -> Signature:
     if sys.platform != "win32":
         return Signature("Unknown")
     ps = ("$s = Get-AuthenticodeSignature -LiteralPath $env:CMO_SIG_PATH; "
-          "Write-Output $s.Status; Write-Output $s.SignerCertificate.Subject")
+          "Write-Output $s.Status; Write-Output $s.SignerCertificate.Subject; "
+          "Write-Output $s.SignerCertificate.Thumbprint")
     try:
         res = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True,
                              text=True, timeout=30, env={**_env(), "CMO_SIG_PATH": str(path)},
@@ -200,7 +213,8 @@ def authenticode(path: Path) -> Signature:
     except (OSError, subprocess.SubprocessError):
         return Signature("Unknown")
     lines = [ln.strip() for ln in res.stdout.splitlines()]
-    return Signature(lines[0] if lines and lines[0] else "Unknown", lines[1] if len(lines) > 1 else "")
+    return Signature(lines[0] if lines and lines[0] else "Unknown", lines[1] if len(lines) > 1 else "",
+                     lines[2] if len(lines) > 2 else "")
 
 
 def _env() -> dict:
@@ -223,6 +237,13 @@ def verify_installer(path: Path, sha_text: str, current_exe: Optional[Path] = No
     if got != want:
         raise UpdateError(f"The download does not match the release checksum.\nExpected {want}\nGot      {got}")
     sig = authenticode(path)
+    if PINNED_PUBLISHER_THUMBPRINTS:
+        if not sig.valid:
+            raise UpdateError(f"The installer is not signed with a valid signature ({sig.status}), but this version "
+                              "only accepts installers from a pinned publisher. Not installing it.")
+        if sig.thumbprint.strip().upper() not in {t.strip().upper() for t in PINNED_PUBLISHER_THUMBPRINTS}:
+            raise UpdateError("The installer's signing certificate does not match the pinned publisher.\n"
+                              f"Certificate thumbprint: {sig.thumbprint or 'unknown'}")
     me = authenticode(current_exe) if current_exe else Signature("Unknown")
     if me.valid:
         if not sig.valid:
@@ -243,9 +264,18 @@ def prepare_update(release: ReleaseInfo, progress: Optional[Callable[[int, int],
     if setup is None or sha is None:
         raise UpdateError(f"Release {release.version} has no installer to download.")
     folder = folder or Path(tempfile.mkdtemp(prefix="cmo-studio-update-"))
-    with _open(sha.url, 30.0) as r:
-        sha_text = r.read(4096).decode("utf-8", "replace")
-    path = download(setup.url, folder / setup.name, progress)
+    try:
+        with _open(sha.url, 30.0) as r:
+            sha_text = r.read(4096).decode("utf-8", "replace")
+    except UpdateError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - network problems of every kind
+        raise UpdateError(f"Could not download the release checksum: {exc}") from exc
+    if not sha_text.strip():
+        raise UpdateError("The release's checksum file is empty.")
+    expected_sha256(sha_text, setup.name)  # malformed / wrong file: fail before the big download
+    limit = setup.size + DOWNLOAD_MARGIN if setup.size > 0 else MAX_DOWNLOAD_BYTES
+    path = download(setup.url, folder / setup.name, progress, max_bytes=limit)
     exe = Path(sys.executable) if is_frozen() else None
     return path, verify_installer(path, sha_text, exe)
 
