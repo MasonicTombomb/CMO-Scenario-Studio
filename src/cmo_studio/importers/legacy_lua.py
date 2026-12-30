@@ -30,6 +30,9 @@ def _num(v: Any) -> Optional[float]:
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
+_BAD = (ValueError, TypeError, OverflowError)
+
+
 def _list(v: Any) -> list:
     if isinstance(v, list):
         return v
@@ -43,6 +46,12 @@ def import_legacy_build(path: str | Path, db=None) -> tuple[Project, list[str]]:
     src = path.read_text(encoding="utf-8", errors="replace")
     r = LuaTableReader(src)
     report: list[str] = [f"Imported from {path.name}"]
+    skipped: list[str] = []
+
+    def skip(what: str, exc: Exception) -> None:
+        """Record one malformed row/value that was left out instead of aborting the whole import."""
+        skipped.append(f"{what} ({exc})")
+
     prefix = next(iter(r.table_prefixes("UNITS") or r.table_prefixes("BASES") or r.table_prefixes("DB")), None)
     if not prefix:
         raise ValueError("No X.UNITS / X.BASES / X.DB tables found - is this an If Russia Wins-style builder?")
@@ -97,16 +106,22 @@ def import_legacy_build(path: str | Path, db=None) -> tuple[Project, list[str]]:
     # ------------------------------------------------------------------ clock / weather
     st = cfg.get("START")
     if isinstance(st, dict) and all(k in st for k in ("year", "month", "day")):
-        p.clock.start = (f"{int(st['year']):04d}-{int(st['month']):02d}-{int(st['day']):02d}T"
-                         f"{int(st.get('hour', 0)):02d}:{int(st.get('min', 0)):02d}:{int(st.get('sec', 0)):02d}")
+        try:
+            p.clock.start = (f"{int(st['year']):04d}-{int(st['month']):02d}-{int(st['day']):02d}T"
+                             f"{int(st.get('hour', 0)):02d}:{int(st.get('min', 0)):02d}:{int(st.get('sec', 0)):02d}")
+        except _BAD as exc:
+            skip("START date", exc)
     if _num(cfg.get("DURATION_DAYS")):
         p.clock.duration_days = int(cfg["DURATION_DAYS"])
     w = cfg.get("WEATHER")
     if isinstance(w, dict):
-        p.weather.temperature = float(w.get("temp", p.weather.temperature))
-        p.weather.rainfall = int(w.get("rain", p.weather.rainfall))
-        p.weather.cloud = float(w.get("cloud", p.weather.cloud))
-        p.weather.sea_state = int(w.get("sea", p.weather.sea_state))
+        # Each field on its own: one bad value keeps the others.
+        for attr, key, conv in (("temperature", "temp", float), ("rainfall", "rain", int),
+                                ("cloud", "cloud", float), ("sea_state", "sea", int)):
+            try:
+                setattr(p.weather, attr, conv(w.get(key, getattr(p.weather, attr))))
+            except _BAD as exc:
+                skip(f"WEATHER.{key}", exc)
     if isinstance(cfg.get("ARMED_START"), bool):
         p.build.armed_start = cfg["ARMED_START"]
     if _num(cfg.get("DEFAULT_LOADOUT")):
@@ -150,15 +165,23 @@ def import_legacy_build(path: str | Path, db=None) -> tuple[Project, list[str]]:
     for b in _list(tbl("BASES")):
         if not isinstance(b, dict):
             continue
-        base = make(b.get("s"), b.get("k"), b.get("n", "Base"), b.get("lat"), b.get("lon"))
+        try:
+            base = make(b.get("s"), b.get("k"), b.get("n", "Base"), b.get("lat"), b.get("lon"))
+        except _BAD as exc:
+            skip(f"base {b.get('n', b.get('k'))!s}", exc)
+            continue
         if not base:
             continue
         base_by_name[base.name] = base
         for ac in _list(b.get("ac")):
             acl = _list(ac)
             if len(acl) >= 3:
-                u = make(b.get("s"), acl[0], acl[2], base.lat, base.lon, host=base.id, count=int(acl[1] or 1),
-                         loadout=acl[3] if len(acl) > 3 else None)
+                try:
+                    u = make(b.get("s"), acl[0], acl[2], base.lat, base.lon, host=base.id, count=int(acl[1] or 1),
+                             loadout=acl[3] if len(acl) > 3 else None)
+                except _BAD as exc:
+                    skip(f"aircraft {acl[2]!s} at {base.name}", exc)
+                    continue
                 if u:
                     u.group = acl[2]
                     n_air += u.count
@@ -172,7 +195,11 @@ def import_legacy_build(path: str | Path, db=None) -> tuple[Project, list[str]]:
         tag, key, name, lat, lon, flags, group = rl[:7]
         if not (isinstance(key, str) and _num(lat) is not None and _num(lon) is not None):
             continue
-        u = make(tag, key, name or key, lat, lon)
+        try:
+            u = make(tag, key, name or key, lat, lon)
+        except _BAD as exc:
+            skip(f"unit {name or key}", exc)
+            continue
         if not u:
             continue
         flags = flags if isinstance(flags, str) else ""
@@ -193,9 +220,13 @@ def import_legacy_build(path: str | Path, db=None) -> tuple[Project, list[str]]:
             continue
         base = base_by_name.get(rr.get("base", "")) if rr.get("base") else None
         tag = next((t for t, s in sid.items() if base and s == base.side), default_tag)
-        u = make(tag, rr.get("k"), rr.get("p", rr.get("k", "Reinforcement")),
-                 base.lat if base else rr.get("lat"), base.lon if base else rr.get("lon"),
-                 host=base.id if base else "", count=int(rr.get("n", 1) or 1))
+        try:
+            u = make(tag, rr.get("k"), rr.get("p", rr.get("k", "Reinforcement")),
+                     base.lat if base else rr.get("lat"), base.lon if base else rr.get("lon"),
+                     host=base.id if base else "", count=int(rr.get("n", 1) or 1))
+        except _BAD as exc:
+            skip(f"reinforcement {rr.get('p', rr.get('k'))!s}", exc)
+            continue
         if u:
             u.reserve = True
             n_res += 1
@@ -209,7 +240,11 @@ def import_legacy_build(path: str | Path, db=None) -> tuple[Project, list[str]]:
             if tag not in sid or not isinstance(zones, dict):
                 continue
             for zname, pts in zones.items():
-                pl = [[float(_list(q)[0]), float(_list(q)[1])] for q in _list(pts) if len(_list(q)) >= 2]
+                try:
+                    pl = [[float(_list(q)[0]), float(_list(q)[1])] for q in _list(pts) if len(_list(q)) >= 2]
+                except _BAD as exc:
+                    skip(f"zone {zname}", exc)
+                    continue
                 z = Zone(side=sid[tag], name=str(zname), points=pl)
                 p.zones.append(z)
                 zone_ids[(tag, str(zname))] = z.id
@@ -229,4 +264,7 @@ def import_legacy_build(path: str | Path, db=None) -> tuple[Project, list[str]]:
     if missing:
         report.append(f"Skipped {len(missing)} DB key(s) without a verified id: {', '.join(sorted(missing))}")
     report.append("Events, special actions and runtime scripts were not imported.")
+    if skipped:
+        shown = "; ".join(skipped[:3]) + (f"; and {len(skipped) - 3} more" if len(skipped) > 3 else "")
+        report.append(f"Skipped {len(skipped)} malformed row(s): {shown}")
     return p, report
