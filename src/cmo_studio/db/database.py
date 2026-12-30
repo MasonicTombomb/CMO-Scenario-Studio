@@ -12,6 +12,7 @@ import os
 import re
 import sqlite3
 import threading
+from urllib.parse import quote
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Optional
@@ -108,6 +109,12 @@ def latest_database(cmo_dir: str | os.PathLike) -> Optional[Path]:
     return dbs[0] if dbs else None
 
 
+def readonly_uri(path) -> str:
+    """The SQLite URI that opens ``path`` read-only. The path is percent-encoded so a folder name containing
+    '#', '%' or '?' cannot truncate the URI (which would drop ``mode=ro`` and could create a stray file)."""
+    return "file:" + quote(path.as_posix(), safe="/:") + "?mode=ro"
+
+
 class Database:
     """A single opened DB3000/CWDB file. Thread-safe for reads (one connection per thread)."""
 
@@ -128,7 +135,7 @@ class Database:
     def conn(self) -> sqlite3.Connection:
         c = getattr(self._local, "conn", None)
         if c is None:
-            uri = "file:" + self.path.as_posix() + "?mode=ro"
+            uri = readonly_uri(self.path)
             c = sqlite3.connect(uri, uri=True, check_same_thread=False)
             self._local.conn = c
         return c

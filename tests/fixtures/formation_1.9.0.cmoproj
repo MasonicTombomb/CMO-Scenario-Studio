@@ -1,0 +1,761 @@
+{
+  "format": "cmo-scenario-studio",
+  "version": 1,
+  "meta": {
+    "title": "Test Scenario",
+    "folder_name": "",
+    "file_prefix": "",
+    "author": "Studio Tests",
+    "inspired_by": "",
+    "setting": "Baltic Sea",
+    "location": "",
+    "db_file": "DB3K_519.db3",
+    "complexity": 3,
+    "difficulty": 3,
+    "hypothetical_note": "",
+    "description_html": "<P>Describe the background to the scenario here: the political situation, what has\njust happened and why the forces are where they are.</P>\n\n<P>Then tell each player, in a sentence or two, what they command and what they must achieve.</P>",
+    "auto_header": true,
+    "designer_notes": ""
+  },
+  "clock": {
+    "start": "2028-03-27T03:00:00",
+    "duration_days": 1,
+    "duration_hours": 0,
+    "duration_minutes": 0
+  },
+  "weather": {
+    "temperature": 15.0,
+    "rainfall": 0,
+    "cloud": 0.0,
+    "sea_state": 2
+  },
+  "build": {
+    "armed_start": true,
+    "default_loadout": 3,
+    "verbose": 1,
+    "force_rebuild": false,
+    "unlimited_magazines_note": true
+  },
+  "sides": [
+    {
+      "id": "s_e5106d17",
+      "name": "Blue",
+      "tag": "BLUE",
+      "color": "#3d8bfd",
+      "awareness": "Normal",
+      "proficiency": "Regular",
+      "computer_only": false,
+      "start_score": 0,
+      "doctrine": {},
+      "postures": {
+        "s_8a09e223": "H",
+        "s_87fc8f0c": "N"
+      },
+      "briefing_html": "<h1>Situation</h1>\n<p>What has happened, and what the enemy is doing now.</p>\n\n<h2>Enemy Forces</h2>\n<p>Expected enemy order of battle.</p>\n\n<h2>Friendly Forces</h2>\n<p>Forces under your command.</p>\n\n<h1>Mission</h1>\n<p>Your task, in one sentence.</p>\n\n<h1>Execution</h1>\n<p>Commander's intent and any restrictions (rules of engagement, no-go areas).</p>\n\n<h1>Sustainment</h1>\n<p>Logistics, reinforcements and time limits.</p>\n\n<h1>Command and Signal</h1>\n<p>Scoring and victory conditions.</p>",
+      "export_briefing": true,
+      "orders": {
+        "operation": "",
+        "originator": "",
+        "classification": "",
+        "situation": "",
+        "mission": "",
+        "intent": "",
+        "concept": "",
+        "enemy_assessment": "",
+        "mlcoa": "",
+        "mdcoa": "",
+        "roe": "",
+        "sustainment": "",
+        "command": "",
+        "exact_positions": false
+      }
+    },
+    {
+      "id": "s_8a09e223",
+      "name": "Red",
+      "tag": "RED",
+      "color": "#e5484d",
+      "awareness": "Normal",
+      "proficiency": "Regular",
+      "computer_only": false,
+      "start_score": 0,
+      "doctrine": {},
+      "postures": {
+        "s_e5106d17": "H",
+        "s_87fc8f0c": "N"
+      },
+      "briefing_html": "<h1>Situation</h1>\n<p>What has happened, and what the enemy is doing now.</p>\n\n<h2>Enemy Forces</h2>\n<p>Expected enemy order of battle.</p>\n\n<h2>Friendly Forces</h2>\n<p>Forces under your command.</p>\n\n<h1>Mission</h1>\n<p>Your task, in one sentence.</p>\n\n<h1>Execution</h1>\n<p>Commander's intent and any restrictions (rules of engagement, no-go areas).</p>\n\n<h1>Sustainment</h1>\n<p>Logistics, reinforcements and time limits.</p>\n\n<h1>Command and Signal</h1>\n<p>Scoring and victory conditions.</p>",
+      "export_briefing": true,
+      "orders": {
+        "operation": "",
+        "originator": "",
+        "classification": "",
+        "situation": "",
+        "mission": "",
+        "intent": "",
+        "concept": "",
+        "enemy_assessment": "",
+        "mlcoa": "",
+        "mdcoa": "",
+        "roe": "",
+        "sustainment": "",
+        "command": "",
+        "exact_positions": false
+      }
+    },
+    {
+      "id": "s_87fc8f0c",
+      "name": "Civilian",
+      "tag": "CIV",
+      "color": "#aaaaaa",
+      "awareness": "Normal",
+      "proficiency": "Regular",
+      "computer_only": true,
+      "start_score": 0,
+      "doctrine": {},
+      "postures": {
+        "s_e5106d17": "N",
+        "s_8a09e223": "N"
+      },
+      "briefing_html": "",
+      "export_briefing": true,
+      "orders": {
+        "operation": "",
+        "originator": "",
+        "classification": "",
+        "situation": "",
+        "mission": "",
+        "intent": "",
+        "concept": "",
+        "enemy_assessment": "",
+        "mlcoa": "",
+        "mdcoa": "",
+        "roe": "",
+        "sustainment": "",
+        "command": "",
+        "exact_positions": false
+      }
+    }
+  ],
+  "units": [
+    {
+      "id": "u_d4399f6c",
+      "side": "s_e5106d17",
+      "type": "Facility",
+      "dbid": 1592,
+      "db_name": "Single-Unit Airfield",
+      "name": "Amari AB",
+      "count": 1,
+      "lat": 59.26,
+      "lon": 24.21,
+      "altitude": null,
+      "depth": null,
+      "heading": null,
+      "speed": null,
+      "host": "",
+      "loadout": null,
+      "radar_active": false,
+      "sonar_active": false,
+      "hold_position": false,
+      "autodetectable": false,
+      "proficiency": "",
+      "reserve": false,
+      "group": "",
+      "notes": "",
+      "extra": {},
+      "course": null
+    },
+    {
+      "id": "u_35fa07ed",
+      "side": "s_e5106d17",
+      "type": "Aircraft",
+      "dbid": 6180,
+      "db_name": "",
+      "name": "F-35A Flight",
+      "count": 4,
+      "lat": 0.0,
+      "lon": 0.0,
+      "altitude": null,
+      "depth": null,
+      "heading": null,
+      "speed": null,
+      "host": "u_d4399f6c",
+      "loadout": 1836,
+      "radar_active": false,
+      "sonar_active": false,
+      "hold_position": false,
+      "autodetectable": false,
+      "proficiency": "",
+      "reserve": false,
+      "group": "",
+      "notes": "",
+      "extra": {},
+      "course": null
+    },
+    {
+      "id": "u_a0eb680a",
+      "side": "s_e5106d17",
+      "type": "Aircraft",
+      "dbid": 1626,
+      "db_name": "",
+      "name": "E-3A",
+      "count": 1,
+      "lat": 58.0,
+      "lon": 22.0,
+      "altitude": 9000,
+      "depth": null,
+      "heading": null,
+      "speed": null,
+      "host": "",
+      "loadout": 8076,
+      "radar_active": false,
+      "sonar_active": false,
+      "hold_position": false,
+      "autodetectable": false,
+      "proficiency": "",
+      "reserve": false,
+      "group": "",
+      "notes": "",
+      "extra": {},
+      "course": null
+    },
+    {
+      "id": "u_4211bfc3",
+      "side": "s_8a09e223",
+      "type": "Ship",
+      "dbid": 2814,
+      "db_name": "",
+      "name": "Steregushchiy",
+      "count": 1,
+      "lat": 59.8,
+      "lon": 26.5,
+      "altitude": null,
+      "depth": null,
+      "heading": 270.0,
+      "speed": null,
+      "host": "",
+      "loadout": null,
+      "radar_active": true,
+      "sonar_active": false,
+      "hold_position": false,
+      "autodetectable": false,
+      "proficiency": "",
+      "reserve": false,
+      "group": "",
+      "notes": "",
+      "extra": {},
+      "course": null
+    },
+    {
+      "id": "u_659c6f12",
+      "side": "s_8a09e223",
+      "type": "Submarine",
+      "dbid": 771,
+      "db_name": "",
+      "name": "Kilo",
+      "count": 1,
+      "lat": 59.5,
+      "lon": 21.0,
+      "altitude": null,
+      "depth": 60,
+      "heading": null,
+      "speed": null,
+      "host": "",
+      "loadout": null,
+      "radar_active": false,
+      "sonar_active": false,
+      "hold_position": false,
+      "autodetectable": false,
+      "proficiency": "",
+      "reserve": false,
+      "group": "",
+      "notes": "",
+      "extra": {},
+      "course": null
+    },
+    {
+      "id": "u_1dfcb672",
+      "side": "s_8a09e223",
+      "type": "Facility",
+      "dbid": 1919,
+      "db_name": "",
+      "name": "Tank Plt",
+      "count": 1,
+      "lat": 59.37,
+      "lon": 28.17,
+      "altitude": null,
+      "depth": null,
+      "heading": null,
+      "speed": null,
+      "host": "",
+      "loadout": null,
+      "radar_active": false,
+      "sonar_active": false,
+      "hold_position": true,
+      "autodetectable": false,
+      "proficiency": "",
+      "reserve": false,
+      "group": "",
+      "notes": "",
+      "extra": {},
+      "course": null
+    },
+    {
+      "id": "u_ade0bdf9",
+      "side": "s_e5106d17",
+      "type": "Aircraft",
+      "dbid": 6180,
+      "db_name": "",
+      "name": "Reinforcement F-35",
+      "count": 2,
+      "lat": 0.0,
+      "lon": 0.0,
+      "altitude": null,
+      "depth": null,
+      "heading": null,
+      "speed": null,
+      "host": "u_d4399f6c",
+      "loadout": 1836,
+      "radar_active": false,
+      "sonar_active": false,
+      "hold_position": false,
+      "autodetectable": false,
+      "proficiency": "",
+      "reserve": true,
+      "group": "",
+      "notes": "",
+      "extra": {},
+      "course": null
+    },
+    {
+      "id": "u_25c0a91b",
+      "side": "s_8a09e223",
+      "type": "Ship",
+      "dbid": 2814,
+      "db_name": "",
+      "name": "Escort 1",
+      "count": 1,
+      "lat": 59.799963,
+      "lon": 26.400668,
+      "altitude": null,
+      "depth": null,
+      "heading": 270.0,
+      "speed": null,
+      "host": "",
+      "loadout": null,
+      "radar_active": false,
+      "sonar_active": false,
+      "hold_position": false,
+      "autodetectable": false,
+      "proficiency": "",
+      "reserve": false,
+      "group": "",
+      "notes": "",
+      "extra": {},
+      "course": null
+    },
+    {
+      "id": "u_35773a5e",
+      "side": "s_8a09e223",
+      "type": "Ship",
+      "dbid": 2814,
+      "db_name": "",
+      "name": "Escort 2",
+      "count": 1,
+      "lat": 59.849966,
+      "lon": 26.5,
+      "altitude": null,
+      "depth": null,
+      "heading": 270.0,
+      "speed": null,
+      "host": "",
+      "loadout": null,
+      "radar_active": false,
+      "sonar_active": false,
+      "hold_position": false,
+      "autodetectable": false,
+      "proficiency": "",
+      "reserve": false,
+      "group": "",
+      "notes": "",
+      "extra": {},
+      "course": null
+    },
+    {
+      "id": "u_fe593771",
+      "side": "s_8a09e223",
+      "type": "Ship",
+      "dbid": 2814,
+      "db_name": "",
+      "name": "Escort 3",
+      "count": 1,
+      "lat": 59.799963,
+      "lon": 26.599332,
+      "altitude": null,
+      "depth": null,
+      "heading": 270.0,
+      "speed": null,
+      "host": "",
+      "loadout": null,
+      "radar_active": false,
+      "sonar_active": false,
+      "hold_position": false,
+      "autodetectable": false,
+      "proficiency": "",
+      "reserve": false,
+      "group": "",
+      "notes": "",
+      "extra": {},
+      "course": null
+    },
+    {
+      "id": "u_a78b57d0",
+      "side": "s_8a09e223",
+      "type": "Ship",
+      "dbid": 2814,
+      "db_name": "",
+      "name": "Escort 4",
+      "count": 1,
+      "lat": 59.750034,
+      "lon": 26.5,
+      "altitude": null,
+      "depth": null,
+      "heading": 270.0,
+      "speed": null,
+      "host": "",
+      "loadout": null,
+      "radar_active": false,
+      "sonar_active": false,
+      "hold_position": false,
+      "autodetectable": false,
+      "proficiency": "",
+      "reserve": false,
+      "group": "",
+      "notes": "",
+      "extra": {},
+      "course": null
+    }
+  ],
+  "reference_points": [
+    {
+      "id": "rp_4997178a",
+      "side": "s_e5106d17",
+      "name": "OBJ Narva",
+      "lat": 59.377,
+      "lon": 28.19,
+      "highlighted": true,
+      "all_sides": true
+    }
+  ],
+  "zones": [
+    {
+      "id": "z_4ca8a392",
+      "side": "s_e5106d17",
+      "name": "CAP_WEST",
+      "points": [
+        [
+          59.6,
+          23.6
+        ],
+        [
+          59.6,
+          25.4
+        ],
+        [
+          58.7,
+          25.4
+        ],
+        [
+          58.7,
+          23.6
+        ]
+      ],
+      "color": "",
+      "all_sides": false,
+      "notes": ""
+    },
+    {
+      "id": "z_52c7ab71",
+      "side": "s_8a09e223",
+      "name": "NARVA",
+      "points": [
+        [
+          59.45,
+          28.0
+        ],
+        [
+          59.45,
+          28.3
+        ],
+        [
+          59.3,
+          28.3
+        ],
+        [
+          59.3,
+          28.0
+        ]
+      ],
+      "color": "",
+      "all_sides": true,
+      "notes": ""
+    }
+  ],
+  "missions": [
+    {
+      "id": "m_946f7e8a",
+      "side": "s_e5106d17",
+      "name": "CAP West",
+      "mclass": "patrol",
+      "subtype": "aaw",
+      "zone": "z_4ca8a392",
+      "prosecution_zone": "",
+      "destination": "",
+      "units": [
+        "u_35fa07ed",
+        "u_ade0bdf9"
+      ],
+      "targets": [],
+      "options": {
+        "OneThirdRule": true
+      },
+      "notes": "",
+      "intercept": null
+    },
+    {
+      "id": "m_cef24062",
+      "side": "s_e5106d17",
+      "name": "AEW Orbit",
+      "mclass": "support",
+      "subtype": "aaw",
+      "zone": "z_4ca8a392",
+      "prosecution_zone": "",
+      "destination": "",
+      "units": [
+        "u_a0eb680a"
+      ],
+      "targets": [],
+      "options": {},
+      "notes": "",
+      "intercept": null
+    },
+    {
+      "id": "m_652e837f",
+      "side": "s_e5106d17",
+      "name": "Strike Tanks",
+      "mclass": "strike",
+      "subtype": "land",
+      "zone": "",
+      "prosecution_zone": "",
+      "destination": "",
+      "units": [],
+      "targets": [
+        "u_1dfcb672"
+      ],
+      "options": {},
+      "notes": "",
+      "intercept": null
+    }
+  ],
+  "events": [
+    {
+      "id": "e_c43d2e17",
+      "name": "Welcome",
+      "repeatable": false,
+      "active": true,
+      "shown": false,
+      "probability": 100,
+      "triggers": [
+        {
+          "type": "StudioAfterDelay",
+          "params": {
+            "Minutes": 0
+          }
+        }
+      ],
+      "conditions": [],
+      "actions": [
+        {
+          "type": "Message",
+          "params": {
+            "Side": "s_e5106d17",
+            "Text": "<p>Good luck]] commander</p>"
+          }
+        },
+        {
+          "type": "RunScript",
+          "params": {
+            "Script": "Helpers"
+          }
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "e_c2e346c4",
+      "name": "Tank lost",
+      "repeatable": true,
+      "active": true,
+      "shown": false,
+      "probability": 100,
+      "triggers": [
+        {
+          "type": "UnitDestroyed",
+          "params": {
+            "TargetSide": "s_8a09e223",
+            "TargetType": "Facility"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "type": "FlagNotSet",
+          "params": {
+            "Key": "DONE"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "type": "Score",
+          "params": {
+            "Side": "s_e5106d17",
+            "Change": 10,
+            "Reason": "Tank destroyed"
+          }
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "e_48532b93",
+      "name": "Enter Narva",
+      "repeatable": false,
+      "active": true,
+      "shown": false,
+      "probability": 50,
+      "triggers": [
+        {
+          "type": "UnitEntersArea",
+          "params": {
+            "TargetSide": "s_e5106d17",
+            "Area": "z_52c7ab71"
+          }
+        }
+      ],
+      "conditions": [],
+      "actions": [
+        {
+          "type": "SpawnUnit",
+          "params": {
+            "Unit": "u_ade0bdf9"
+          }
+        },
+        {
+          "type": "LuaScript",
+          "params": {
+            "Code": "Hello()"
+          }
+        },
+        {
+          "type": "EndScenario",
+          "params": {}
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "e_34790951",
+      "name": "Ship hit",
+      "repeatable": false,
+      "active": true,
+      "shown": false,
+      "probability": 100,
+      "triggers": [
+        {
+          "type": "UnitDamaged",
+          "params": {
+            "SpecificUnit": "u_4211bfc3",
+            "DamagePercent": 25
+          }
+        }
+      ],
+      "conditions": [],
+      "actions": [
+        {
+          "type": "MissionStatus",
+          "params": {
+            "Mission": "m_946f7e8a",
+            "Active": false
+          }
+        }
+      ],
+      "notes": ""
+    }
+  ],
+  "special_actions": [
+    {
+      "id": "sa_761f46dd",
+      "side": "s_e5106d17",
+      "name": "SITREP",
+      "description": "Report",
+      "repeatable": false,
+      "active": true,
+      "script": "StudioMsg('Blue', 'Score: ' .. StudioScore('Blue'))"
+    }
+  ],
+  "scripts": [
+    {
+      "id": "lua_443133ed",
+      "name": "Helpers",
+      "content": "function Hello() StudioLog('hello') end",
+      "load_on_init": true,
+      "notes": ""
+    }
+  ],
+  "variants": [
+    {
+      "id": "v_589cf780",
+      "name": "Play as Blue",
+      "key": "PLAY_BLUE",
+      "computer_sides": [
+        "s_8a09e223"
+      ],
+      "scen_suffix": " - Play as Blue",
+      "description_html": "<P>Red is the computer.</P>"
+    }
+  ],
+  "formations": [
+    {
+      "id": "f_8da535dc",
+      "name": "Red SAG",
+      "side": "s_8a09e223",
+      "preset": "circular_screen",
+      "lead": "u_4211bfc3",
+      "members": [
+        "u_25c0a91b",
+        "u_35773a5e",
+        "u_fe593771",
+        "u_a78b57d0"
+      ],
+      "spacing_nm": 3.0,
+      "heading": 270,
+      "params": {},
+      "alt_step_m": null,
+      "mirror": false,
+      "jitter": 0.0,
+      "seed": 1,
+      "set_heading": true,
+      "keep_on_station": true,
+      "group_in_cmo": true,
+      "set_stations": true,
+      "station_type": "Rotating",
+      "sprint_drift": false,
+      "notes": ""
+    }
+  ],
+  "key_values": {
+    "MY_KEY": "42"
+  },
+  "forecast": []
+}
