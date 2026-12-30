@@ -785,6 +785,16 @@ class MapWidget(QWidget):
         self.update()
         self.viewChanged.emit()
 
+    def _key_zoom(self, step: int) -> None:
+        """Keyboard zoom about the view centre; nothing happens (and nothing is emitted) at the zoom limits."""
+        new = max(1, min(self.tiles.max_zoom, self.zoom + step))
+        if new == self.zoom:
+            return
+        lat, lon = self.center()
+        self.zoom = new
+        self.cx, self.cy = to_world(lat, lon, new)
+        self.viewChanged.emit()
+
     def keyPressEvent(self, e) -> None:
         k = e.key()
         if k == Qt.Key.Key_Escape:
@@ -806,13 +816,9 @@ class MapWidget(QWidget):
         elif k == Qt.Key.Key_A and e.modifiers() & Qt.KeyboardModifier.ControlModifier and self.tool == Tool.SELECT:
             self.set_multi(self.units_in(QPointF(0, 0), QPointF(self.width(), self.height())))
         elif k in (Qt.Key.Key_Plus, Qt.Key.Key_Equal):
-            self.zoom = min(self.tiles.max_zoom, self.zoom + 1)
-            lat, lon = from_world(self.cx, self.cy, self.zoom - 1)
-            self.cx, self.cy = to_world(lat, lon, self.zoom)
+            self._key_zoom(1)
         elif k == Qt.Key.Key_Minus:
-            lat, lon = self.center()
-            self.zoom = max(1, self.zoom - 1)
-            self.cx, self.cy = to_world(lat, lon, self.zoom)
+            self._key_zoom(-1)
         else:
             super().keyPressEvent(e)
             return
