@@ -59,7 +59,7 @@ def _qt_pdf(page_html: str, out: Path) -> str:
     w.setPageMargins(QMarginsF(18, 20, 18, 20), QPageLayout.Unit.Millimeter)
     doc = QTextDocument()
     doc.setHtml(page_html)
-    doc.print(w)
+    doc.print_(w)
     if not out.is_file():
         raise RuntimeError(f"Could not write {out}")
     return "qt"
