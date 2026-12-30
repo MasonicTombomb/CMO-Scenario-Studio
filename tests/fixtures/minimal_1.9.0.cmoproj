@@ -1,0 +1,116 @@
+{
+  "format": "cmo-scenario-studio",
+  "version": 1,
+  "meta": {
+    "title": "Frozen Minimal",
+    "folder_name": "",
+    "file_prefix": "",
+    "author": "",
+    "inspired_by": "",
+    "setting": "",
+    "location": "",
+    "db_file": "DB3K_519.db3",
+    "complexity": 3,
+    "difficulty": 3,
+    "hypothetical_note": "",
+    "description_html": "<P>Describe the background to the scenario here: the political situation, what has\njust happened and why the forces are where they are.</P>\n\n<P>Then tell each player, in a sentence or two, what they command and what they must achieve.</P>",
+    "auto_header": true,
+    "designer_notes": ""
+  },
+  "clock": {
+    "start": "2030-01-01T06:00:00",
+    "duration_days": 1,
+    "duration_hours": 0,
+    "duration_minutes": 0
+  },
+  "weather": {
+    "temperature": 15.0,
+    "rainfall": 0,
+    "cloud": 0.0,
+    "sea_state": 2
+  },
+  "build": {
+    "armed_start": true,
+    "default_loadout": 3,
+    "verbose": 1,
+    "force_rebuild": false,
+    "unlimited_magazines_note": true
+  },
+  "sides": [
+    {
+      "id": "s_1f1d4f2b",
+      "name": "Blue",
+      "tag": "BLUE",
+      "color": "#3d8bfd",
+      "awareness": "Normal",
+      "proficiency": "Regular",
+      "computer_only": false,
+      "start_score": 0,
+      "doctrine": {},
+      "postures": {
+        "s_25d66859": "H"
+      },
+      "briefing_html": "<h1>Situation</h1>\n<p>What has happened, and what the enemy is doing now.</p>\n\n<h2>Enemy Forces</h2>\n<p>Expected enemy order of battle.</p>\n\n<h2>Friendly Forces</h2>\n<p>Forces under your command.</p>\n\n<h1>Mission</h1>\n<p>Your task, in one sentence.</p>\n\n<h1>Execution</h1>\n<p>Commander's intent and any restrictions (rules of engagement, no-go areas).</p>\n\n<h1>Sustainment</h1>\n<p>Logistics, reinforcements and time limits.</p>\n\n<h1>Command and Signal</h1>\n<p>Scoring and victory conditions.</p>",
+      "export_briefing": true,
+      "orders": {
+        "operation": "",
+        "originator": "",
+        "classification": "",
+        "situation": "",
+        "mission": "",
+        "intent": "",
+        "concept": "",
+        "enemy_assessment": "",
+        "mlcoa": "",
+        "mdcoa": "",
+        "roe": "",
+        "sustainment": "",
+        "command": "",
+        "exact_positions": false
+      }
+    },
+    {
+      "id": "s_25d66859",
+      "name": "Red",
+      "tag": "RED",
+      "color": "#e5484d",
+      "awareness": "Normal",
+      "proficiency": "Regular",
+      "computer_only": false,
+      "start_score": 0,
+      "doctrine": {},
+      "postures": {
+        "s_1f1d4f2b": "H"
+      },
+      "briefing_html": "<h1>Situation</h1>\n<p>What has happened, and what the enemy is doing now.</p>\n\n<h2>Enemy Forces</h2>\n<p>Expected enemy order of battle.</p>\n\n<h2>Friendly Forces</h2>\n<p>Forces under your command.</p>\n\n<h1>Mission</h1>\n<p>Your task, in one sentence.</p>\n\n<h1>Execution</h1>\n<p>Commander's intent and any restrictions (rules of engagement, no-go areas).</p>\n\n<h1>Sustainment</h1>\n<p>Logistics, reinforcements and time limits.</p>\n\n<h1>Command and Signal</h1>\n<p>Scoring and victory conditions.</p>",
+      "export_briefing": true,
+      "orders": {
+        "operation": "",
+        "originator": "",
+        "classification": "",
+        "situation": "",
+        "mission": "",
+        "intent": "",
+        "concept": "",
+        "enemy_assessment": "",
+        "mlcoa": "",
+        "mdcoa": "",
+        "roe": "",
+        "sustainment": "",
+        "command": "",
+        "exact_positions": false
+      }
+    }
+  ],
+  "units": [],
+  "reference_points": [],
+  "zones": [],
+  "missions": [],
+  "events": [],
+  "special_actions": [],
+  "scripts": [],
+  "variants": [],
+  "formations": [],
+  "key_values": {},
+  "forecast": []
+}
