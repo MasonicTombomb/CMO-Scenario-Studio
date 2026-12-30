@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cmo-scenario-studio"
 version = "1.13.0"
-description = "Scenario creation suite for Command: Modern Operations (PyQt6)"
+description = "Scenario creation suite for Command: Modern Operations (PySide6)"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-dependencies = ["PyQt6>=6.5"]
-keywords = ["command modern operations", "cmo", "wargame", "scenario editor", "lua", "pyqt6"]
+dependencies = ["PySide6-Essentials>=6.5"]
+keywords = ["command modern operations", "cmo", "wargame", "scenario editor", "lua", "pyside6", "qt"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: Microsoft :: Windows",

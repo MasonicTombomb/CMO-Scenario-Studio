@@ -36,9 +36,10 @@ def test_build_requirements_are_exact_pins():
         m = re.fullmatch(r"([A-Za-z0-9][A-Za-z0-9._-]*)==([0-9][\w.!+-]*)", s)
         assert m, f"not a name==version pin: {line!r}"
         names.append(m.group(1).lower().replace("_", "-"))
-    for need in ("pyqt6", "pyqt6-qt6", "pyqt6-sip", "pyinstaller", "pytest", "markdown"):
+    for need in ("pyside6-essentials", "shiboken6", "pyinstaller", "pytest", "markdown"):
         assert need in names, f"{need} missing from requirements-build.txt"
     assert not any(n.startswith("cmo") for n in names), "the project itself must not be pinned"
+    assert not any(n.startswith("pyqt") for n in names), "PyQt must not be pinned (licence)"
 
 
 def test_release_installs_from_build_requirements():
@@ -58,3 +59,21 @@ def test_release_permissions_least_privilege():
     doc = yaml.safe_load((ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8"))
     assert doc["permissions"] == {"contents": "read"}
     assert doc["jobs"]["build"]["permissions"]["contents"] == "write"
+
+
+def test_no_pyqt_anywhere_in_src():
+    bad = [str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*.py")
+           if re.search(r"^\s*(from|import)\s+PyQt", p.read_text(encoding="utf-8"), re.M)]
+    assert not bad, f"PyQt imports found (use PySide6): {bad}"
+
+
+def test_dependency_is_pyside6_not_pyqt():
+    for name in ("pyproject.toml", "requirements.txt", "requirements-build.in"):
+        t = (ROOT / name).read_text(encoding="utf-8").lower()
+        assert "pyside6" in t and "pyqt" not in t, name
+
+
+def test_notices_cover_pyside6_lgpl():
+    t = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+    for need in ("PySide6", "LGPL", "code.qt.io", "download.qt.io", "PyQt6"):
+        assert need in t, need

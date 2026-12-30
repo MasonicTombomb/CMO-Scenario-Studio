@@ -19,3 +19,20 @@ built from public sources.
 
 Map tiles shown in the studio come from the selected provider (Esri, OpenStreetMap, OpenTopoMap) under that
 provider's terms; attribution is shown on the map.
+
+## PySide6 / Qt for Python (user interface toolkit)
+
+CMO Scenario Studio's user interface uses **PySide6** (Qt for Python) and the **Qt** libraries it wraps, supplied by
+the `PySide6-Essentials` and `shiboken6` packages. They are used under the
+[GNU Lesser General Public License, version 3 (LGPLv3)](https://www.gnu.org/licenses/lgpl-3.0.html).
+
+- The Qt libraries are linked dynamically. In the installed and zipped one-folder builds they are shipped as
+  separate DLLs and plugins (`Qt6Core.dll`, `Qt6Gui.dll`, `Qt6Widgets.dll` and others, under `_internal\PySide6`),
+  so you may replace them with a compatible build of the same libraries.
+- The source code of PySide6 and Qt is available from <https://code.qt.io> and <https://download.qt.io>.
+- The LGPLv3 text is at <https://www.gnu.org/licenses/lgpl-3.0.html>. This licence applies to PySide6 and Qt only;
+  CMO Scenario Studio itself remains under the MIT License (see `LICENSE`).
+- Qt is a registered trademark of The Qt Company Ltd. and is used here only to name the toolkit.
+
+Earlier versions of CMO Scenario Studio (up to and including 1.13.0) used **PyQt6** (licensed under the GPLv3 or a
+commercial licence) instead of PySide6. Later releases no longer include or depend on PyQt6.

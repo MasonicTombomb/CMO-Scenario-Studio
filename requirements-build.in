@@ -1,5 +1,5 @@
 # Inputs for requirements-build.txt (see the regenerate command there).
-PyQt6>=6.5
+PySide6-Essentials>=6.5
 pytest>=7
 markdown>=3.5
 pyinstaller
