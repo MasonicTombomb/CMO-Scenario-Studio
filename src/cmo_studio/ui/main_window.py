@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Optional
 
 from PyQt6.QtCore import Qt, QTimer, QUrl
-from PyQt6.QtGui import QAction, QCloseEvent, QDesktopServices, QGuiApplication, QKeySequence
+from PyQt6.QtGui import QAction, QColor, QCloseEvent, QDesktopServices, QGuiApplication, QKeySequence
 from PyQt6.QtWidgets import (QDockWidget, QFileDialog, QLabel, QMainWindow, QMessageBox, QTabWidget)
 
 from .. import APP_NAME, GITHUB_REPO, __version__
@@ -37,6 +37,24 @@ from .pages.units_page import UnitsPage
 
 FILE_FILTER = f"CMO Scenario Studio project (*{PROJECT_SUFFIX});;All files (*)"
 REPO_URL = f"https://github.com/{GITHUB_REPO}"
+ERROR_COLOUR = "#e06c6c"
+WARNING_COLOUR = "#e5c07b"
+# One short sentence per tab, in tab order.
+TAB_TIPS = (
+    "Scenario name, date, time and weather.",
+    "Sides, their postures towards each other, and variants.",
+    "Place and move units, areas and reference points on the map.",
+    "Every unit in the scenario, with its settings and loadout.",
+    "Group units into formations with stations.",
+    "Exclusion zones, patrol areas and reference points.",
+    "Missions, their units and targets.",
+    "Triggers, conditions and actions that drive the scenario.",
+    "Scenario timeline: flight schedules and scripted moments.",
+    "Player-triggered special actions.",
+    "Lua scripts used by events and special actions.",
+    "Briefings and briefing packs for each side.",
+    "Check the scenario, then build and export it for CMO.",
+)
 
 
 class MainWindow(QMainWindow):
@@ -71,6 +89,11 @@ class MainWindow(QMainWindow):
                      self.briefings_page, self.export_page):
             self.tabs.addTab(page, page.title)
         self.setCentralWidget(self.tabs)
+        for i, tip in enumerate(TAB_TIPS):
+            self.tabs.setTabToolTip(i, tip)
+            self.tabs.tabBar().setTabData(i, self.tabs.widget(i).title.replace("&&", "&"))   # stable name for tools
+        self._db_pages = (self.map_page, self.units_page, self.formations_page, self.areas_page, self.missions_page)
+        self._issue_counts = (0, 0)
 
         # ------------------------------------------------ docks
         self.db_browser = DBBrowser(self.dbm, lambda: self.doc.project.scenario_year())
@@ -93,6 +116,7 @@ class MainWindow(QMainWindow):
         self.db_browser.loadoutViewRequested.connect(self.open_loadout_viewer)
         self._loadout_viewer = None
         self.issues.jumpTo.connect(self._jump)
+        self.issues.summary.connect(self._set_issue_badge)
         for form in (self.map_page.unit_form, self.units_page.form):
             form.showInBrowser.connect(self._show_in_browser)
             form.centerRequested.connect(self.show_on_map)
@@ -104,11 +128,18 @@ class MainWindow(QMainWindow):
         self.db_label = QLabel("")
         self.statusBar().addPermanentWidget(self.db_label)
 
+        self._db_auto = False        # True while we ourselves show/hide the Database dock
+        self._db_user_hidden = False  # user closed it on a tab that uses it: stop auto-showing
+        self._db_user_shown = False   # user opened it on a tab that does not use it: stop auto-hiding
         self._build_menus()
         self.doc.dirtyChanged.connect(lambda *_: self._title())
         self.doc.pathChanged.connect(lambda *_: self._title())
         self.doc.changed.connect(lambda *_: self._update_undo())
         self.doc.reset.connect(self._update_undo)
+        self.doc.changed.connect(lambda *_: self._update_tab_badges())
+        self.doc.reset.connect(self._update_tab_badges)
+        self.tabs.currentChanged.connect(self._tab_changed)
+        self.db_dock.visibilityChanged.connect(self._db_dock_visibility)
         self.dbm.changed.connect(self._db_changed)
 
         self._newer_origin: Optional[Path] = None   # newer-format file a running Save As started from
@@ -135,6 +166,7 @@ class MainWindow(QMainWindow):
             self.restoreState(state)
         else:
             QTimer.singleShot(0, lambda: self.resizeDocks([self.db_dock], [440], Qt.Orientation.Horizontal))
+        self._update_tab_badges()
         geo = self.settings.value("window_geometry")
         if geo is not None:
             self.restoreGeometry(geo)
@@ -197,7 +229,7 @@ class MainWindow(QMainWindow):
         v.addAction(self.issues_dock.toggleViewAction())
         v.addSeparator()
         for i in range(self.tabs.count()):
-            self._action(v, self.tabs.tabText(i), lambda _c, k=i: self.tabs.setCurrentIndex(k), f"Ctrl+{i + 1}"
+            self._action(v, self.tabs.widget(i).title, lambda _c, k=i: self.tabs.setCurrentIndex(k), f"Ctrl+{i + 1}"
                          if i < 9 else None)
 
         t = mb.addMenu("&Tools")
@@ -233,6 +265,69 @@ class MainWindow(QMainWindow):
             self.recent_menu.addAction(path, lambda p=path: self.open_project(p))
         if not self.settings.recent_files:
             self.recent_menu.addAction("(none)").setEnabled(False)
+
+    # ------------------------------------------------------------------ tab badges, dock auto-hide
+    def _tab_counts(self) -> dict:
+        p = self.doc.project
+        return {self.units_page: len(p.units), self.formations_page: len(p.formations),
+                self.areas_page: len(p.zones) + len(p.reference_points), self.missions_page: len(p.missions),
+                self.events_page: len(p.events), self.specials_page: len(p.special_actions),
+                self.scripts_page: len(p.scripts)}
+
+    def _update_tab_badges(self, *_):
+        counts = self._tab_counts()
+        for i in range(self.tabs.count()):
+            page = self.tabs.widget(i)
+            n = counts.get(page, 0)
+            if page is self.export_page:
+                continue
+            text = f"{page.title} ({n})" if n else page.title
+            if self.tabs.tabText(i) != text:
+                self.tabs.setTabText(i, text)
+        self._set_issue_badge(*self._issue_counts)
+
+    def _set_issue_badge(self, errors: int, warnings: int):
+        self._issue_counts = (errors, warnings)
+        i = self.tabs.indexOf(self.export_page)
+        parts = []
+        if errors:
+            parts.append(f"{errors} error{'s' if errors != 1 else ''}")
+        if warnings:
+            parts.append(f"{warnings} warning{'s' if warnings != 1 else ''}")
+        suffix = f"  ({', '.join(parts)})" if parts else ""
+        text = self.export_page.title + suffix
+        if self.tabs.tabText(i) != text:
+            self.tabs.setTabText(i, text)
+        colour = ERROR_COLOUR if errors else WARNING_COLOUR if warnings else None
+        self.tabs.tabBar().setTabTextColor(i, QColor(colour) if colour else QColor())
+        title = "Issues" + suffix
+        if self.issues_dock.windowTitle() != title:
+            self.issues_dock.setWindowTitle(title)
+
+    def _set_db_dock(self, show: bool):
+        self._db_auto = True
+        try:
+            self.db_dock.setVisible(show)
+        finally:
+            self._db_auto = False
+
+    def _tab_changed(self, *_):
+        if self.db_dock.isFloating():
+            return
+        if self.tabs.currentWidget() in self._db_pages:
+            if not self._db_user_hidden and self.db_dock.isHidden():
+                self._set_db_dock(True)
+        elif not self._db_user_shown and not self.db_dock.isHidden():
+            self._set_db_dock(False)
+
+    def _db_dock_visibility(self, _visible: bool):
+        if self._db_auto or not self.isVisible():
+            return
+        shown = not self.db_dock.isHidden()
+        if self.tabs.currentWidget() in self._db_pages:
+            self._db_user_hidden = not shown
+        else:
+            self._db_user_shown = shown
 
     def _update_undo(self, *_):
         self.undo_act.setEnabled(self.doc.can_undo())
@@ -739,7 +834,7 @@ class MainWindow(QMainWindow):
             self.scripts_page.editor.goto_line(line)
 
     def search_commands(self) -> list:
-        tabs = [(f"Go to {self.tabs.tabText(i).replace('&&', '&')}", "tab",
+        tabs = [(f"Go to {self.tabs.widget(i).title.replace('&&', '&')}", "tab",
                  lambda k=i: self.tabs.setCurrentIndex(k)) for i in range(self.tabs.count())]
         return tabs + [
             ("Validate project", "F7", lambda: self.run_validation(True)),

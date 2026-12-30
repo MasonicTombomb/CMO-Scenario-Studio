@@ -137,6 +137,7 @@ class IssuesPanel(QWidget):
     """Validation results; double-click jumps to the object."""
 
     jumpTo = pyqtSignal(str, str)    # area, object id
+    summary = pyqtSignal(int, int)   # errors, warnings after each check
 
     def __init__(self, ctx, parent=None):
         super().__init__(parent)
@@ -186,6 +187,7 @@ class IssuesPanel(QWidget):
         w = sum(1 for i in issues if i.level == WARNING)
         n = sum(1 for i in issues if i.level == INFO)
         self.label.setText(f"{e} error(s), {w} warning(s), {n} note(s)")
+        self.summary.emit(e, w)
         return issues
 
     def _jump(self, item, _col):

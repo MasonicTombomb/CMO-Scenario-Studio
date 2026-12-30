@@ -10,10 +10,10 @@ ACCENT = "#3d8bfd"
 STYLESHEET = f"""
 QToolTip {{ color: #e6e6e6; background-color: #2b2d31; border: 1px solid #4a4d55; padding: 4px; }}
 QTabWidget::pane {{ border: 1px solid #3a3d44; top: -1px; }}
-QTabBar::tab {{ background: #26282c; color: #b8bcc4; padding: 6px 14px; border: 1px solid #3a3d44;
+/* no 'color' on tabs: a colour rule here would override QTabBar.setTabTextColor (issue badge) */
+QTabBar::tab {{ background: #26282c; padding: 6px 14px; border: 1px solid #3a3d44;
                border-bottom: none; margin-right: 2px; border-top-left-radius: 4px; border-top-right-radius: 4px; }}
-QTabBar::tab:selected {{ background: #31343a; color: #ffffff; border-bottom: 2px solid {ACCENT}; }}
-QTabBar::tab:hover {{ color: #ffffff; }}
+QTabBar::tab:selected {{ background: #31343a; border-bottom: 2px solid {ACCENT}; }}
 QGroupBox {{ border: 1px solid #3a3d44; border-radius: 6px; margin-top: 14px; padding-top: 6px; }}
 QGroupBox::title {{ subcontrol-origin: margin; left: 10px; padding: 0 4px; color: #9fb3c8; font-weight: 600; }}
 QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit {{

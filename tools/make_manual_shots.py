@@ -81,7 +81,7 @@ def tab_rect(root: QWidget, text: str) -> Optional[QRect]:
         if not bar.isVisible():
             continue
         for i in range(bar.count()):
-            if bar.tabText(i).replace("&", "") == text:
+            if (bar.tabData(i) or bar.tabText(i).replace("&", "")) == text:
                 r = bar.tabRect(i)
                 return QRect(bar.mapTo(root, r.topLeft()), r.size())
     return None
