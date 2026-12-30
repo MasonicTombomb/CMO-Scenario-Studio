@@ -117,6 +117,7 @@ class ScenarioPage(Page):
         f.addRow("Sea state (0-9):", s)
         fc_row = QHBoxLayout()
         self._fc_btn = QPushButton("Weather Forecast...")
+        self._fc_btn.setToolTip("Plan timed weather changes during the scenario")
         self._fc_btn.clicked.connect(self._open_forecast)
         self._fc_label = QLabel("No forecast")
         self._fc_label.setStyleSheet("color: gray;")

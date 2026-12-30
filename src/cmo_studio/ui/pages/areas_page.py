@@ -9,6 +9,7 @@ from PyQt6.QtWidgets import (QHBoxLayout, QListWidget, QListWidgetItem, QPushBut
 
 from ...model.project import ReferencePoint, Zone
 from ..forms import RPForm, ZoneForm
+from ..hints import attach_empty_hint
 from ..widgets import hint_label
 from .base import AppContext, Page
 
@@ -31,12 +32,15 @@ class AreasPage(Page):
         self.tabs.addTab(self.rps, "Reference points")
         self.zones.currentItemChanged.connect(lambda c, _p=None: c and self.doc.select(c.data(Qt.ItemDataRole.UserRole), self))
         self.rps.currentItemChanged.connect(lambda c, _p=None: c and self.doc.select(c.data(Qt.ItemDataRole.UserRole), self))
+        attach_empty_hint(self.zones, "No areas yet. Press New area (box), From library..., or use Draw area on the Map tab.")
+        attach_empty_hint(self.rps, "No reference points yet. Press New reference point to add one.")
         ll.addWidget(self.tabs)
         row = QHBoxLayout()
         b1 = QPushButton("New area (box)")
         b1.setToolTip("Add a 4-corner area at the map centre; reshape it on the map")
         b1.clicked.connect(self._new_zone)
         b2 = QPushButton("New reference point")
+        b2.setToolTip("Add a single marker at the map centre; move it on the map")
         b2.clicked.connect(self._new_rp)
         b3 = QPushButton("From library...")
         b3.setToolTip("Add predefined sea and air patrol areas by region (Ctrl+Shift+A)")
@@ -48,7 +52,12 @@ class AreasPage(Page):
         ll.addWidget(hint_label("Tip: drawing on the Map tab ('Draw area') is usually quicker."))
         split.addWidget(left)
         self.stack = QStackedWidget()
-        self.stack.addWidget(QWidget())
+        blank = QWidget()
+        bl = QVBoxLayout(blank)
+        self.blank_note = hint_label("Select an area or reference point in the list to edit it here.")
+        bl.addWidget(self.blank_note)
+        bl.addStretch()
+        self.stack.addWidget(blank)
         self.zone_form = ZoneForm(ctx)
         self.rp_form = RPForm(ctx)
         self.stack.addWidget(self.zone_form)

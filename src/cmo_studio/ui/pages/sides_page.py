@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import (QCheckBox, QComboBox, QFormLayout, QGroupBox, QHBox
 
 from ...model.enums import AWARENESS, DOCTRINE_FIELDS, POSTURES, PROFICIENCY
 from ...model.project import Variant, new_id
+from ..hints import attach_empty_hint, explain_disabled
 from ..widgets import ColorButton, IdListEditor, hint_label
 from .base import AppContext, Binder, Page
 
@@ -34,12 +35,20 @@ class SidesPage(Page):
         self.list = QListWidget()
         self.list.currentItemChanged.connect(self._pick)
         ll.addWidget(self.list)
+        attach_empty_hint(self.list, "No sides yet. Press Add side to create the first one.")
         row = QHBoxLayout()
-        for text, fn in (("Add side", self._add), ("Remove", self._remove), ("Up", lambda: self._move(-1)),
-                         ("Down", lambda: self._move(1))):
+        self._side_btns = []
+        for text, fn, tip in (("Add side", self._add, "Add a new side to the scenario"),
+                              ("Remove", self._remove, "Remove the selected side and everything it owns"),
+                              ("Up", lambda: self._move(-1), "Move the selected side up the list"),
+                              ("Down", lambda: self._move(1), "Move the selected side down the list")):
             b = QPushButton(text)
+            b.setToolTip(tip)
             b.clicked.connect(fn)
             row.addWidget(b)
+            if text != "Add side":
+                explain_disabled(b, "Select a side in the list first.")
+                self._side_btns.append(b)
         ll.addLayout(row)
         split.addWidget(left)
 
@@ -101,6 +110,7 @@ class SidesPage(Page):
         self.matrix.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         v.addWidget(self.matrix)
         sym = QPushButton("Make symmetric (copy row → column)")
+        sym.setToolTip("Make each side's view of the others match the selected side's row")
         sym.clicked.connect(self._symmetric)
         v.addWidget(sym, 0, Qt.AlignmentFlag.AlignLeft)
         rl.addWidget(g)
@@ -115,11 +125,17 @@ class SidesPage(Page):
         self.vlist.setMaximumHeight(110)
         self.vlist.currentItemChanged.connect(self._pick_variant)
         row.addWidget(self.vlist, 1)
+        attach_empty_hint(self.vlist, "No variants. Press Add for a single-player version.")
         col = QVBoxLayout()
-        for text, fn in (("Add", self._add_variant), ("Remove", self._remove_variant)):
+        for text, fn, tip in (("Add", self._add_variant, "Add a single-player build variant"),
+                              ("Remove", self._remove_variant, "Remove the selected variant")):
             btn = QPushButton(text)
+            btn.setToolTip(tip)
             btn.clicked.connect(fn)
             col.addWidget(btn)
+            if text == "Remove":
+                self._variant_remove = btn
+                explain_disabled(btn, "Select a variant in the list first.")
         col.addStretch()
         row.addLayout(col)
         v.addLayout(row)
@@ -128,17 +144,21 @@ class SidesPage(Page):
         f = QFormLayout()
         self.vname = vb.line(QLineEdit(), "name")
         f.addRow("Name:", self.vname)
+        explain_disabled(self.vname, "Select or add a variant first.")
         self.vkey = vb.line(QLineEdit(), "key")
         self.vkey.setToolTip("Lua identifier; the launcher is Build_<KEY>.lua")
+        explain_disabled(self.vkey, "Select or add a variant first.")
         f.addRow("Key:", self.vkey)
         self.vsuffix = vb.line(QLineEdit(), "scen_suffix", strip=False)
         self.vsuffix.setPlaceholderText(" - Play as NATO")
+        explain_disabled(self.vsuffix, "Select or add a variant first.")
         f.addRow(".scen suffix:", self.vsuffix)
         v.addLayout(f)
         self.vsides = IdListEditor("Computer-controlled sides")
         self.vsides.set_source(lambda: [(s.name, s.id) for s in self.project.sides])
         self.vsides.idsChanged.connect(self._variant_sides)
         self.vsides.setMaximumHeight(120)
+        explain_disabled(self.vsides, "Select or add a variant first.")
         v.addWidget(self.vsides)
         v.addWidget(hint_label("The variant's description text is edited on the Briefings tab."))
         rl.addWidget(g)
@@ -168,6 +188,8 @@ class SidesPage(Page):
 
     def _load_side(self):
         s = self.project.side(self.sid)
+        for b in self._side_btns:
+            b.setEnabled(s is not None)
         self.b.load()
         if s:
             self.color.set_color(s.color)
@@ -217,6 +239,7 @@ class SidesPage(Page):
         self.vb.load()
         for w in (self.vname, self.vkey, self.vsuffix, self.vsides):
             w.setEnabled(v is not None)
+        self._variant_remove.setEnabled(v is not None)
         self.vsides.set_ids(v.computer_sides if v else [], {s.id: s.name for s in p.sides})
 
     # ------------------------------------------------------------------ side edits
