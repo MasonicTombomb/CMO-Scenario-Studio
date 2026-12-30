@@ -165,9 +165,9 @@ def test_keyboard_zoom_at_limits(window, key, start, limit):
     fired = []
     m.viewChanged.connect(lambda: fired.append(1))
     m.keyPressEvent(QKeyEvent(QEvent.Type.KeyPress, getattr(Qt.Key, key), Qt.KeyboardModifier.NoModifier))
+    assert not fired, "viewChanged must not fire when the zoom is already at the limit"
     assert (m.cx, m.cy) == (cx, cy)
     assert m.zoom == (m.tiles.max_zoom if limit == "max" else 1)
-    assert not fired
 
 
 def test_keyboard_zoom_keeps_centre_and_emits(window):
@@ -228,6 +228,8 @@ def test_new_project_offers_leftover_untitled_autosave(window, sample, monkeypat
     sample.save(a)
     asked = []
     monkeypatch.setattr(window, "_ask_recover", lambda what: asked.append(what) or True)
+    # if the fix regresses, new_project reaches the modal NewProjectDialog: fail fast instead of hanging
+    monkeypatch.setattr("cmo_studio.ui.main_window.NewProjectDialog.exec", lambda self: 0)
     window.new_project()
     assert asked
     assert window.doc.project.meta.title == sample.meta.title   # recovered, not replaced by a blank project

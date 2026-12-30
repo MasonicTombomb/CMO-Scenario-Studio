@@ -544,7 +544,11 @@ class CallsignLibraryDialog(QDialog):
         path, _ = QFileDialog.getSaveFileName(self, "Export callsign library", str(Path.home() / "callsigns.json"),
                                               "JSON (*.json)")
         if path:
-            self.lib.save(path)
+            try:
+                self.lib.save(path)
+            except OSError as exc:
+                QMessageBox.critical(self, "Export", str(exc))
+                return
             self.ctx.status(f"Exported {path}")
 
     def _show_file(self):
