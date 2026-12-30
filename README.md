@@ -1,6 +1,6 @@
 # CMO Scenario Studio
 
-A desktop scenario creation suite for **Command: Modern Operations** (CMO), written in Python with PyQt6.
+A desktop scenario creation suite for **Command: Modern Operations** (CMO), written in Python with PySide6.
 
 Design a scenario on a real map with live values from your own DB3000 / CWDB database, then export it as the
 same structured folder the official Lua-driven scenarios use: a one-shot `Build_Scenario.lua` that builds every
@@ -146,7 +146,7 @@ To run from source instead, see [Quick start](#quick-start).
 
 - Windows with Command: Modern Operations installed (the studio reads `DB\*.db3` and uses `lua54.dll`)
 - Python 3.10+ (64-bit)
-- PyQt6
+- PySide6 (Qt for Python, LGPL)
 
 The project format, exporter and tests also run without CMO; the database browser, DB checks and dry-run need it.
 

@@ -9,7 +9,7 @@ This page takes you from installation to your first exported scenario.
 - A supported CMO installation and its DB3000 or CWDB SQLite database.
 - The studio release appropriate for your system. Use the repository's [Releases](https://github.com/MasonicTombomb/CMO-Scenario-Studio/releases) page for packaged builds.
 
-The source project is Python/PyQt6. Developers building from source should follow the repository's setup instructions and [Developer Guide](Developer-Guide.md).
+The source project is Python/PySide6. Developers building from source should follow the repository's setup instructions and [Developer Guide](Developer-Guide.md).
 
 ## Install and launch
 

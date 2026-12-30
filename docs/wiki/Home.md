@@ -1,6 +1,6 @@
 # CMO Scenario Studio
 
-CMO Scenario Studio is a Windows desktop application for designing scenarios for **Command: Modern Operations (CMO)**. It is written in Python with PyQt6.
+CMO Scenario Studio is a Windows desktop application for designing scenarios for **Command: Modern Operations (CMO)**. It is written in Python with PySide6.
 
 The studio keeps your work in an editable **project file** (`.cmoproj`). It compiles that project into a Lua builder and supporting files; CMO runs the builder to create the playable scenario. This separation makes scenarios easier to revise, validate, share and keep under version control.
 

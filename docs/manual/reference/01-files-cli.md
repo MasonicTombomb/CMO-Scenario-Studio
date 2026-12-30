@@ -33,7 +33,7 @@ continuous-integration jobs, for example to check a scenario repository on every
 
 ## Running from source
 
-The studio is a Python 3.10+ (64-bit) program using PyQt6.
+The studio is a Python 3.10+ (64-bit) program using PySide6.
 
 ```bash
 git clone https://github.com/MasonicTombomb/CMO-Scenario-Studio.git

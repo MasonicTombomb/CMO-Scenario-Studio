@@ -49,7 +49,7 @@ The dry-run uses CMO's `lua54.dll`. Check that the CMO installation is detected 
 
 - Reinstall or repair the current packaged release.
 - Check the release notes for known issues.
-- If running from source, verify the Python environment and PyQt6 dependencies using the repository's development instructions.
+- If running from source, verify the Python environment and PySide6 dependencies using the repository's development instructions.
 - Capture the traceback or application log if one is produced.
 
 ## Report a problem

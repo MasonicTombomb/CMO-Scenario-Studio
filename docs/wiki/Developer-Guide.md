@@ -4,7 +4,7 @@ This page is an orientation for contributors working on CMO Scenario Studio.
 
 ## Architecture at a glance
 
-The application is a Python/PyQt6 desktop program. Its main layers are:
+The application is a Python/PySide6 desktop program. Its main layers are:
 
 - **Model** — project dataclasses, enums, formation geometry, timeline logic, callsigns, templates, area libraries and validation.
 - **Database** — read-only SQLite access to DB3000/CWDB, including unit details and loadout/weapon relationships.
