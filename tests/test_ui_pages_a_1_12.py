@@ -157,3 +157,16 @@ def test_timeline_empty_text(window):
     tp.canvas.grab()  # paints the hint without error
     for text in ("Fit", "Zoom in", "Zoom out"):
         assert _btn(tp, text).toolTip()
+
+
+def test_stations_hint_follows_selection(window):
+    from cmo_studio.model import Formation
+    pg = window.formations_page
+    window.tabs.setCurrentWidget(pg)
+    pg.refresh()
+    assert pg.table_hint.text().startswith("Select a formation")
+    with window.doc.modify("add formation", "formation", None):
+        window.doc.project.formations.append(Formation(name="Empty"))
+    pg.refresh()
+    pg.list.setCurrentRow(pg.list.count() - 1)
+    assert "no members yet" in pg.table_hint.text()

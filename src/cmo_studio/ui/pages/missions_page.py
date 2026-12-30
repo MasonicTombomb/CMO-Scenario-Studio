@@ -145,6 +145,10 @@ class MissionsPage(Page):
         self.notes.setMaximumHeight(70)
         v.addWidget(self.notes)
         v.addStretch()
+        self.side.setToolTip("The side that owns this mission.")
+        self.mclass.setToolTip("What kind of mission this is.")
+        self.zone.setToolTip("The area the mission operates in.")
+        self.dest.setToolTip("The base the aircraft ferry to.")
         for w, why in ((self.side, "Select or create a mission first."), (self.mclass, "Select or create a mission first."),
                        (self.subtype, "This class has no types, or no mission is selected."),
                        (self.zone, "Only some classes (patrol, strike, intercept and similar) use an area."),
@@ -154,10 +158,6 @@ class MissionsPage(Page):
                        (self.targets, "Select or create a mission first."),
                        (self.extra, "Select or create a mission first.")):
             explain_disabled(w, why)
-        self.side.setToolTip("The side that owns this mission.")
-        self.mclass.setToolTip("What kind of mission this is.")
-        self.zone.setToolTip("The area the mission operates in.")
-        self.dest.setToolTip("The base the aircraft ferry to.")
         split.addWidget(scroll)
         split.setSizes([300, 800])
 

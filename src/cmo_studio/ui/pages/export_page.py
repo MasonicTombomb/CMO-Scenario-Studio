@@ -174,7 +174,7 @@ class ExportPage(Page):
         issues = validate(p, self.ctx.db)
         e = sum(1 for i in issues if i.level == ERROR)
         w = sum(1 for i in issues if i.level == WARNING)
-        self.fix_label.setText(f"Fix {e} error{'' if e == 1 else 's'} first (see the Issues panel).")
+        self.fix_label.setText(f"{e} error{'' if e == 1 else 's'} found (see the Issues panel). Fix {'it' if e == 1 else 'them'} before exporting.")
         self.fix_label.setVisible(e > 0)
         total = sum(u.count for u in p.units)
         self.summary.setText(

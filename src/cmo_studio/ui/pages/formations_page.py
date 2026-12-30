@@ -250,7 +250,7 @@ class FormationsPage(Page):
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         rl.addWidget(self.table, 2)
-        attach_empty_hint(self.table, "Select a formation to see its stations.")
+        self.table_hint = attach_empty_hint(self.table, "Select a formation to see its stations.")
         split.addWidget(right)
         split.setSizes([260, 520, 520])
 
@@ -330,6 +330,7 @@ class FormationsPage(Page):
             if f is None:
                 self.side_label.setText("")
                 self.preview.show_formation(None)
+                self.table_hint.setText("Select a formation to see its stations.")
                 self.table.setRowCount(0)
                 self.members.clear()
                 return
@@ -375,6 +376,7 @@ class FormationsPage(Page):
         self.preview.show_formation(f, color=side.color if side else "", labels=names)
         lead = p.unit(f.lead)
         sts = stations(f, lead.lat if lead else 0.0, lead.lon if lead else 0.0)
+        self.table_hint.setText("This formation has no members yet. Add members to see their stations.")
         self.table.setRowCount(len(sts))
         unit = self.spacing.unit.currentText()
         for r, st in enumerate(sts):

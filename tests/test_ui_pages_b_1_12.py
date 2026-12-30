@@ -120,7 +120,7 @@ def test_export_fix_label_and_files_hint(window):
     n = sum(1 for i in validate(p, window.ctx.db) if i.level == ERROR)
     if n:
         assert pg.fix_label.isVisibleTo(pg) is True
-        assert pg.fix_label.text().startswith(f"Fix {n} error")
+        assert pg.fix_label.text().startswith(f"{n} error")
     p.missions.clear()
     pg.refresh()
     assert not pg.fix_label.isVisibleTo(pg)
