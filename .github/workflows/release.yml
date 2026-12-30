@@ -1,7 +1,7 @@
 name: release
 
-# The only workflow: push a tag like v1.2.0 to build the Windows installer and portable zip and publish a GitHub
-# release with them attached. Ordinary pushes run nothing. The test step takes seconds and stops a broken build
+# Release workflow (tests run separately in ci.yml): push a tag like v1.2.0 to build the Windows installer and portable zip and publish a GitHub
+# release with them attached. The test step takes seconds and stops a broken build
 # being published.
 #
 # Code signing is optional: add the repository secrets SIGN_PFX_BASE64 (the .pfx certificate, base64-encoded) and
@@ -20,9 +20,14 @@ jobs:
     timeout-minutes: 30
     env:
       QT_QPA_PLATFORM: offscreen
-      SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
-      SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
     steps:
+      - name: Detect signing secrets
+        shell: pwsh
+        env:
+          SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
+        run: |
+          # Only a non-secret flag leaves this step; the secrets themselves stay out of every other step.
+          if ($env:SIGN_PFX_BASE64) { "HAS_SIGNING=true" >> $env:GITHUB_ENV } else { "HAS_SIGNING=false" >> $env:GITHUB_ENV }
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -42,17 +47,20 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: python tools/release_check.py --ci --tag ${{ github.ref_name }}
       - name: Signing certificate
-        if: env.SIGN_PFX_BASE64 != ''
+        if: env.HAS_SIGNING == 'true'
         shell: pwsh
+        env:
+          SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
         run: |
           $pfx = Join-Path $env:RUNNER_TEMP "codesign.pfx"
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGN_PFX_BASE64))
           "CMO_SIGN_PFX=$pfx" >> $env:GITHUB_ENV
-          "CMO_SIGN_PFX_PASSWORD=$env:SIGN_PFX_PASSWORD" >> $env:GITHUB_ENV
       - name: Build exe, installer and zip
+        env:
+          CMO_SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
         run: python packaging/build_release.py
       - name: Remove certificate
-        if: always() && env.SIGN_PFX_BASE64 != ''
+        if: always() && env.HAS_SIGNING == 'true'
         shell: pwsh
         run: Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $env:RUNNER_TEMP "codesign.pfx")
       - name: Version
