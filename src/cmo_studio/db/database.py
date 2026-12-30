@@ -125,7 +125,11 @@ class Database:
         self._local = threading.local()
         self._enum_cache: dict[str, dict[int, str]] = {}
         # Probe it now so a broken file fails here, not later in the UI.
-        tables = {r[0] for r in self._q("select name from sqlite_master where type='table'")}
+        try:
+            tables = {r[0] for r in self._q("select name from sqlite_master where type='table'")}
+        except sqlite3.Error as exc:
+            self.close()
+            raise ValueError(f"{self.path.name} is not a readable CMO database ({exc})") from exc
         if "DataAircraft" not in tables:
             raise ValueError(f"{self.path.name} is not a CMO database")
         self.tables = tables
