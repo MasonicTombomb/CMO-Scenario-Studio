@@ -35,6 +35,12 @@ local function crlf(s)
   return (string.gsub(s, '\n', '\r\n'))
 end
 
+-- Escape text for the inside of a single-quoted Lua string (folder names may hold ' or \).
+local SQ_ESC = { ['\\'] = '\\\\', ["'"] = "\\'", ['\r'] = '\\r', ['\n'] = '\\n' }
+local function sq(s)
+  return (string.gsub(tostring(s), "[\\'\r\n]", SQ_ESC))
+end
+
 ------------------------------------------------------------------ variant
 local VARIANT_KEY = STUDIO_BUILD_VARIANT
 STUDIO_BUILD_VARIANT = nil   -- consume it, so a later plain run builds the standard version
@@ -395,7 +401,7 @@ local function buildForecast()
     local aname = ename .. ' (script)'
     local flag  = string.format('STUDIO_WX_%d', i)
     -- One-shot: guard on the flag, then check clock, set flag, change weather.
-    local boot  = "if not STUDIO_LUAINIT_LOADED then ScenEdit_RunScript('" .. D.CFG.PATH .. "LuaInit.lua') end\n"
+    local boot  = "if not STUDIO_LUAINIT_LOADED then ScenEdit_RunScript('" .. sq(D.CFG.PATH) .. "LuaInit.lua') end\n"
     local script = boot .. string.format(
       'if StudioFlag(%q) then return end\n' ..
       'if (tonumber(ScenEdit_CurrentTime()) or 0) < %d then return end\n' ..
@@ -421,7 +427,7 @@ local function buildForecast()
 end
 
 ------------------------------------------------------------------ events
-local BOOT = "if not STUDIO_LUAINIT_LOADED then ScenEdit_RunScript('" .. D.CFG.PATH .. "LuaInit.lua') end\n"
+local BOOT = "if not STUDIO_LUAINIT_LOADED then ScenEdit_RunScript('" .. sq(D.CFG.PATH) .. "LuaInit.lua') end\n"
 
 local function resolveSpec(spec, t)
   local s = {}

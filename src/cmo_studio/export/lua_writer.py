@@ -40,11 +40,26 @@ def lua_str(s: str) -> str:
     return "".join(out)
 
 
+BS, CR, NL = chr(92), chr(13), chr(10)
+
+
+def lua_sq(s: str) -> str:
+    """Escape ``s`` for the inside of a single-quoted Lua string (``'...'``); plain text is unchanged."""
+    s = str(s).replace(BS, BS + BS).replace("'", BS + "'")
+    return s.replace(CR, BS + "r").replace(NL, BS + "n")
+
+
+def lua_comment_safe(s: str) -> str:
+    """Make ``s`` safe inside a ``--[[ ... ]]`` block comment (a ``]]`` would end it early)."""
+    return str(s).replace("]]", "] ]")
+
+
 def lua_long_str(s: str) -> str:
     """A long-bracket literal ``[==[ ... ]==]`` that keeps the text verbatim (good for scripts)."""
     s = str(s)
     level = 0
-    while ("]" + "=" * level + "]") in s:
+    # The closing bracket must not close early on text inside, nor merge with a final ']' + '='*level.
+    while ("]" + "=" * level + "]") in s or s.endswith("]" + "=" * level):
         level += 1
     eq = "=" * level
     # Lua drops a newline that directly follows the opening bracket, so always add one.
