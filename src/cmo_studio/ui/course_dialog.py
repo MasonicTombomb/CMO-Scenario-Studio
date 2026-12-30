@@ -839,6 +839,15 @@ class CourseDialog(QDialog):
     def _library_path(self):
         return self.win.ctx.settings.data_dir() / "routes.json"
 
+    def _save_library(self, lib) -> bool:
+        """Write the course library; show the error (and return False) instead of raising into the event loop."""
+        try:
+            lib.save(self._library_path())
+        except OSError as exc:
+            QMessageBox.critical(self, "Course library", f"Could not save the course library:\n{exc}")
+            return False
+        return True
+
     def save_to_library(self) -> None:
         from ..model.route_library import RouteLibrary
         if not self.course.waypoints:
@@ -852,7 +861,8 @@ class CourseDialog(QDialog):
         lib = RouteLibrary.load(self._library_path())
         lib.add(name, self.course, description=f"{len(self.course.waypoints)} waypoint(s), "
                                                f"{self.plan.total_nm:,.0f} nm" if self.plan else "")
-        lib.save(self._library_path())
+        if not self._save_library(lib):
+            return
         self.status.setText(f"Saved '{name.strip()}' to the course library ({self._library_path()}).")
 
     def load_from_library(self) -> None:
@@ -865,10 +875,10 @@ class CourseDialog(QDialog):
         dlg = RoutePickDialog(lib, self)
         if not dlg.exec() or dlg.chosen is None:
             if dlg.changed:
-                lib.save(self._library_path())
+                self._save_library(lib)
             return
         if dlg.changed:
-            lib.save(self._library_path())
+            self._save_library(lib)
         r = dlg.chosen
         c = copy.deepcopy(r.course)
         if dlg.append and self.course.waypoints:

@@ -667,7 +667,10 @@ class AreaLibraryDialog(QDialog):
         path, _ = QFileDialog.getSaveFileName(self, "Export area library", str(Path.home() / "areas.json"),
                                               "JSON (*.json)")
         if path:
-            self.lib.save(path)
+            try:
+                self.lib.save(path)
+            except OSError as exc:
+                QMessageBox.critical(self, "Export", str(exc))
 
     def _show_file(self):
         if not self.path.is_file():
@@ -728,7 +731,11 @@ def save_zone_to_library(ctx, zone_id: str, parent=None) -> Optional[AreaEntry]:
     entry = area_from_zone(z, lib, name=name.strip(), region=region.strip() or "Europe",
                            kind=KINDS[kinds.index(kind)])
     lib.areas.append(entry)
-    lib.save(library_path(ctx))
+    try:
+        lib.save(library_path(ctx))
+    except OSError as exc:
+        QMessageBox.critical(parent, "Save to area library", f"Could not save the area library:\n{exc}")
+        return None
     ctx.status(f"Area '{entry.name}' saved to {library_path(ctx)}")
     return entry
 
