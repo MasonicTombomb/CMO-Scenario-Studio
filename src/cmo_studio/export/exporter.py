@@ -183,7 +183,7 @@ class Exporter:
         return _crlf(f"""--[[ Build_{v.key}.lua - builds the "{lua_comment_safe(v.name)}" version of {lua_comment_safe(self.p.meta.title)}.
      Computer-controlled: {lua_comment_safe(', '.join(self.p.side_name(x) for x in v.computer_sides)) or '(none extra)'}
      In the Lua console of a NEW BLANK scenario run:
-       ScenEdit_RunScript('/{self.sqfolder}/Build_{v.key}.lua')
+       ScenEdit_RunScript('/{lua_comment_safe(self.sqfolder)}/Build_{v.key}.lua')
      then save it as Scenarios\\{lua_comment_safe(self.folder)}\\{lua_comment_safe(self.p.meta.title + v.scen_suffix)}.scen ]]
 
 STUDIO_BUILD_VARIANT = {lua_str(v.key)}

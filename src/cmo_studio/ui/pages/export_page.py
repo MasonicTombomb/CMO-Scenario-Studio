@@ -305,6 +305,8 @@ class ExportPage(Page):
             self.log.appendPlainText(f"  removed {f.relative_to(root)}")
         if res.backup:
             self.log.appendPlainText(f"  backup  {res.backup}")
+        for w in res.warnings:
+            self.log.appendPlainText(f"  WARNING {w}")
         self.log.appendPlainText(f"Next: in CMO's Lua console run  ScenEdit_RunScript('/{exp.sqfolder}/"
                                  f"Build_Scenario.lua')")
         self._last_root = root

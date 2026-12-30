@@ -73,8 +73,6 @@ def test_apostrophe_and_bracket_title_exports_valid_lua(sample):
     assert _syntax_errors(lua) == {}
 
 
-@pytest.mark.xfail(strict=True, reason="exporter.py puts sqfolder into --[[ header comments unsanitised "
-                                       "(lines ~123/139/176/224/234); a folder name containing ']]' breaks the file")
 def test_bracket_folder_name_exports_valid_lua(sample):
     sample.meta.folder_name = "O'Brien's ]]] Sortie"
     assert _syntax_errors(_lua_files(sample)) == {}
