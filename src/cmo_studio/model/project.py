@@ -20,6 +20,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator, Optional, get_args, get_origin, get_type_hints
 
+from .fileio import atomic_write_text
+
 FORMAT_ID = "cmo-scenario-studio"
 FORMAT_VERSION = 1
 PROJECT_SUFFIX = ".cmoproj"
@@ -596,9 +598,7 @@ class Project:
 
     def save(self, path: str | Path) -> None:
         path = Path(path)
-        tmp = path.with_suffix(path.suffix + ".tmp")
-        tmp.write_text(self.to_json(), encoding="utf-8")
-        tmp.replace(path)
+        atomic_write_text(path, self.to_json())
 
     @classmethod
     def load(cls, path: str | Path) -> "Project":

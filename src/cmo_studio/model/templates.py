@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Optional
 
 from ..geo import bearing_deg, destination, distance_km
+from .fileio import atomic_write_text
 from .project import Formation, Project, Unit
 
 FORMAT_ID = "cmo-studio-templates"
@@ -157,9 +158,7 @@ class TemplateLibrary:
     def save(self, path: str | Path) -> None:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        tmp.replace(path)
+        atomic_write_text(path, json.dumps(self.to_dict(), indent=2, ensure_ascii=False) + "\n")
 
     @classmethod
     def load(cls, path: str | Path) -> "TemplateLibrary":
