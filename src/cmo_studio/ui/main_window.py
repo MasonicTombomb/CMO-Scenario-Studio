@@ -92,7 +92,7 @@ class MainWindow(QMainWindow):
         for i, tip in enumerate(TAB_TIPS):
             self.tabs.setTabToolTip(i, tip)
             self.tabs.tabBar().setTabData(i, self.tabs.widget(i).title.replace("&&", "&"))   # stable name for tools
-        self._db_pages = (self.map_page, self.units_page, self.formations_page, self.areas_page, self.missions_page)
+        self._db_pages = (self.map_page, self.units_page, self.formations_page)   # the tabs that place or pick database entries
         self._issue_counts = (0, 0)
 
         # ------------------------------------------------ docks
