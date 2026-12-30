@@ -814,7 +814,10 @@ class TemplateLibraryDialog(QDialog):
         path, _ = QFileDialog.getSaveFileName(self, "Export template library", str(Path.home() / "templates.json"),
                                               "JSON (*.json)")
         if path:
-            self.lib.save(path)
+            try:
+                self.lib.save(path)
+            except OSError as exc:
+                QMessageBox.critical(self, "Export", str(exc))
 
     def _show_file(self):
         if not self.path.is_file():
@@ -866,6 +869,10 @@ def save_units_as_template(ctx, unit_ids: list[str], parent=None) -> Optional[Un
         QMessageBox.warning(parent, "Save as template", str(exc))
         return None
     lib.templates.append(tpl)
-    lib.save(library_path(ctx))
+    try:
+        lib.save(library_path(ctx))
+    except OSError as exc:
+        QMessageBox.critical(parent, "Save as template", f"Could not save the template library:\n{exc}")
+        return None
     ctx.status(f"Template '{tpl.name}' ({tpl.unit_count} units) saved to {library_path(ctx)}")
     return tpl

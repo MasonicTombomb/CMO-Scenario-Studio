@@ -111,6 +111,7 @@ class MainWindow(QMainWindow):
         self.doc.reset.connect(self._update_undo)
         self.dbm.changed.connect(self._db_changed)
 
+        self._recovery_offered = False   # was the crash-leftover of a never-saved project offered yet
         self._autosave_failing = False
         self.autosave = QTimer(self)
         self.autosave.timeout.connect(self._autosave)
@@ -295,6 +296,7 @@ class MainWindow(QMainWindow):
 
     def offer_untitled_recovery(self) -> bool:
         """At startup: offer the autosave of a never-saved project left by a crash. True if recovered."""
+        self._recovery_offered = True
         a = recoverable_untitled(self.autosave_base())
         if not a:
             return False
@@ -314,6 +316,8 @@ class MainWindow(QMainWindow):
     def new_project(self):
         if not self._confirm_discard():
             return
+        if not self._recovery_offered and self.offer_untitled_recovery():
+            return   # started with a file argument: a leftover must be offered before an untitled autosave replaces it
         dbs = [p.name for p in self.dbm.available()]
         dlg = NewProjectDialog(dbs, self.dbm.db.path.name if self.dbm.db else "", self)
         if not dlg.exec():
@@ -333,6 +337,8 @@ class MainWindow(QMainWindow):
         """Sides, bases, fighters, patrol areas, a probe and events from a few choices."""
         from .scenario_wizard import ScenarioWizard
         if not self._confirm_discard():
+            return
+        if not self._recovery_offered and self.offer_untitled_recovery():
             return
         dbs = [x.name for x in self.dbm.available()]
         wiz = ScenarioWizard(dbs, self.dbm.db.path.name if self.dbm.db else "", self.dbm.db, self)
@@ -405,17 +411,29 @@ class MainWindow(QMainWindow):
                                        f"{FORMAT_VERSION}). Some data may be missing here. To protect the original, "
                                        "Save will ask for a new file name and autosave will not touch it.")
         self.settings.add_recent(str(path))
-        self._maybe_switch_db(p)
-        self.map_page.map.fit_project()
         self.statusBar().showMessage(f"Opened {path}", 5000)
+        self._maybe_switch_db(p)   # may replace the message above with a database warning
+        self.map_page.map.fit_project()
         self.repair_airbases(ask=True)
 
     def _maybe_switch_db(self, p: Project):
         want = p.meta.db_file
-        if want and self.settings.cmo_dir and (not self.dbm.db or self.dbm.db.path.name.lower() != want.lower()):
+        if not want or (self.dbm.db and self.dbm.db.path.name.lower() == want.lower()):
+            return
+        if not self.settings.cmo_dir:
+            why = "no CMO folder is set"
+        else:
             path = Path(self.settings.cmo_dir) / "DB" / want
-            if path.is_file():
-                self.dbm.open(path)
+            if not path.is_file():
+                why = "it was not found"
+            elif self.dbm.open(path):
+                return
+            else:
+                why = f"it could not be opened ({self.dbm.error})"
+        self.statusBar().showMessage(f"Project uses {want} but {why}; {self._open_db_name()} is open", 10000)
+
+    def _open_db_name(self) -> str:
+        return self.dbm.db.path.name if self.dbm.db else "no database"
 
     def _project_dir(self) -> str:
         if self.doc.path and _writable_dir(self.doc.path.parent):
@@ -460,16 +478,31 @@ class MainWindow(QMainWindow):
         if not path.endswith(PROJECT_SUFFIX):
             path += PROJECT_SUFFIX
         proj = self.doc.project
+        old_path, old_newer, old_version = self.doc.path, proj.loaded_from_newer_version, proj.version
         if proj.loaded_from_newer_version:
             if self.doc.path and Path(path).resolve() == self.doc.path.resolve() \
                     and not self._ask_overwrite_newer(Path(path)):
                 return False
-            proj.loaded_from_newer_version = 0   # the user chose where it goes: it is a normal file from now on
-            proj.version = FORMAT_VERSION
         was_untitled = self.doc.path is None
         self.doc.path = Path(path)
-        self.settings.set_value("project_dir", str(Path(path).parent))
-        ok = self.save_project()
+        if old_newer:
+            # The user chose where it goes: it is a normal file from now on. save_project() needs the flag
+            # cleared to write; if the write fails, everything is put back so Ctrl+S cannot hit the original.
+            proj.loaded_from_newer_version = 0
+            proj.version = FORMAT_VERSION
+        try:
+            ok = self.save_project()
+        except BaseException:
+            ok = False
+            raise
+        finally:
+            if not ok:
+                self.doc.path = old_path
+                proj.loaded_from_newer_version = old_newer
+                proj.version = old_version
+                self.doc.pathChanged.emit(str(old_path or ""))
+        if ok:
+            self.settings.set_value("project_dir", str(Path(path).parent))
         if ok and was_untitled:
             # Only this window's own never-saved autosave goes; another session's crash leftover must survive.
             remove_file(untitled_autosave_path(self.autosave_base()))

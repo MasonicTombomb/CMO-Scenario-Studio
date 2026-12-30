@@ -267,7 +267,11 @@ class ExportPage(Page):
                                                                           / f"{p.meta.folder()}.zip"), "Zip (*.zip)")
             if not path:
                 return
-            exp.write_zip(path)
+            try:
+                exp.write_zip(path)
+            except OSError as exc:
+                QMessageBox.critical(self, "Export failed", str(exc))
+                return
             self.log.appendPlainText(f"--- Wrote {path}")
             self.ctx.status(f"Exported {path}")
             return
