@@ -196,6 +196,19 @@ class AppSettings:
         p.mkdir(parents=True, exist_ok=True)
         return p
 
+    #: set to a folder to keep untitled-project autosaves there (tests)
+    autosave_root: Optional[Path] = None
+
+    def autosave_base(self) -> Path:
+        """Folder holding autosaves of never-saved projects: the app cache dir, or beside an .ini settings file."""
+        if self.autosave_root:
+            return Path(self.autosave_root)
+        if self.q.format() == QSettings.Format.IniFormat and self.q.fileName():
+            p = Path(self.q.fileName()).parent / "autosave"
+            p.mkdir(parents=True, exist_ok=True)
+            return p
+        return self.cache_dir()
+
     def backup_dir(self) -> Path:
         p = self.data_dir() / "export_backups"
         p.mkdir(parents=True, exist_ok=True)

@@ -16,7 +16,74 @@ from typing import Any, Optional
 
 from PyQt6.QtCore import QObject, pyqtSignal
 
-from ..model.project import Project
+from ..model.project import FORMAT_VERSION, PROJECT_SUFFIX, Project
+
+AUTOSAVE_SUFFIX = ".autosave"
+UNTITLED_DIRNAME = "untitled_autosave"
+UNTITLED_FILE = "untitled" + PROJECT_SUFFIX + AUTOSAVE_SUFFIX
+CLEAN_EXIT_MARKER = "clean_exit"
+
+
+# ------------------------------------------------------------------ autosave decisions (no Qt widgets, testable)
+def autosave_path(path: str | Path) -> Path:
+    """The ``.autosave`` sibling of a project file."""
+    return Path(path).with_suffix(PROJECT_SUFFIX + AUTOSAVE_SUFFIX)
+
+
+def newer_autosave(path: str | Path) -> Optional[Path]:
+    """The sibling autosave if it exists and is newer than the project file (or the project file is gone)."""
+    a = autosave_path(path)
+    try:
+        if not a.is_file():
+            return None
+        if not Path(path).is_file():
+            return a
+        return a if a.stat().st_mtime > Path(path).stat().st_mtime else None
+    except OSError:
+        return None
+
+
+def remove_file(path: Optional[str | Path]) -> None:
+    """Delete a file, ignoring a missing file or a permission problem."""
+    try:
+        if path:
+            Path(path).unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def untitled_dir(base: str | Path) -> Path:
+    """Where autosaves of never-saved projects live, under the app data/cache folder ``base``."""
+    return Path(base) / UNTITLED_DIRNAME
+
+
+def untitled_autosave_path(base: str | Path) -> Path:
+    return untitled_dir(base) / UNTITLED_FILE
+
+
+def mark_clean_exit(base: str | Path) -> None:
+    """Record a clean exit: remove the untitled autosave and stamp the marker."""
+    remove_file(untitled_autosave_path(base))
+    try:
+        d = untitled_dir(base)
+        d.mkdir(parents=True, exist_ok=True)
+        (d / CLEAN_EXIT_MARKER).write_text(str(time.time()), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def recoverable_untitled(base: str | Path) -> Optional[Path]:
+    """The untitled autosave, if it exists and is newer than the last clean exit."""
+    a = untitled_autosave_path(base)
+    try:
+        if not a.is_file():
+            return None
+        m = untitled_dir(base) / CLEAN_EXIT_MARKER
+        if m.is_file() and m.stat().st_mtime >= a.stat().st_mtime:
+            return None
+        return a
+    except OSError:
+        return None
 
 MAX_UNDO = 200
 MERGE_SECONDS = 1.5
@@ -67,6 +134,10 @@ class ProjectDocument(QObject):
 
     def save(self, path: Optional[Path] = None) -> Path:
         path = Path(path or self.path)
+        if self.project.loaded_from_newer_version and (self.path is None or
+                                                       path.resolve() != Path(self.path).resolve()):
+            self.project.loaded_from_newer_version = 0   # written somewhere new: it is now a normal file
+            self.project.version = FORMAT_VERSION
         self.project.save(path)
         self.path = path
         self.set_dirty(False)
@@ -124,7 +195,14 @@ class ProjectDocument(QObject):
         self._restore(snap)
 
     def _restore(self, snap: dict) -> None:
+        newer = self.project.loaded_from_newer_version
         self.project = Project.from_dict(snap)
+        if newer:   # an undo must not hide that the file came from a newer Studio
+            self.project.loaded_from_newer_version = newer
+            self.project.version = newer
+        elif self.project.loaded_from_newer_version:
+            self.project.loaded_from_newer_version = 0
+            self.project.version = FORMAT_VERSION
         self._merge_key = None
         self.set_dirty(True)
         self.reset.emit()

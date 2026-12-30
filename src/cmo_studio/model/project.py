@@ -416,6 +416,9 @@ class Variant:
 class Project:
     format: str = FORMAT_ID
     version: int = FORMAT_VERSION
+    #: Transient (not a dataclass field, never written): the file's version when it was made by a newer Studio,
+    #: else 0. Saving such a project over its source would drop the fields this version does not know.
+    loaded_from_newer_version = 0
     meta: Meta = field(default_factory=Meta)
     clock: Clock = field(default_factory=Clock)
     weather: Weather = field(default_factory=Weather)
@@ -571,8 +574,17 @@ class Project:
     def from_dict(cls, data: dict) -> "Project":
         if data.get("format") not in (None, FORMAT_ID):
             raise ValueError(f"Not a CMO Scenario Studio project (format={data.get('format')!r})")
+        try:
+            version = int(data.get("version", 1))
+        except (TypeError, ValueError):
+            version = 1
         proj = _from_plain(cls, data)
-        proj.format, proj.version = FORMAT_ID, FORMAT_VERSION
+        proj.format = FORMAT_ID
+        if version > FORMAT_VERSION:
+            proj.version = version
+            proj.loaded_from_newer_version = version
+        else:
+            proj.version = FORMAT_VERSION
         return proj
 
     def to_json(self) -> str:

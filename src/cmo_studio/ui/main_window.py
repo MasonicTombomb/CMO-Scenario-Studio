@@ -14,12 +14,13 @@ from .. import APP_NAME, GITHUB_REPO, __version__
 from ..updater import RELEASES_PAGE
 from ..db.database import DBEntry, latest_database
 from ..importers.legacy_lua import import_legacy_build
-from ..model.project import PROJECT_SUFFIX, Project, Unit, new_project
+from ..model.project import FORMAT_VERSION, PROJECT_SUFFIX, Project, Unit, new_project
 from ..paths import docs_dir, examples_dir, is_frozen
 from ..settings import AppSettings
 from .db_browser import DBBrowser, DBManager
 from .dialogs import AboutDialog, IssuesPanel, NewProjectDialog, SettingsDialog
-from .document import ProjectDocument
+from .document import (ProjectDocument, autosave_path, mark_clean_exit, newer_autosave, recoverable_untitled,
+                       remove_file, untitled_autosave_path)
 from .pages.areas_page import AreasPage
 from .pages.base import AppContext
 from .pages.briefings_page import BriefingsPage
@@ -110,6 +111,7 @@ class MainWindow(QMainWindow):
         self.doc.reset.connect(self._update_undo)
         self.dbm.changed.connect(self._db_changed)
 
+        self._autosave_failing = False
         self.autosave = QTimer(self)
         self.autosave.timeout.connect(self._autosave)
         self._restart_autosave()
@@ -258,7 +260,56 @@ class MainWindow(QMainWindow):
                                  QMessageBox.StandardButton.Cancel)
         if r == QMessageBox.StandardButton.Save:
             return self.save_project()
-        return r == QMessageBox.StandardButton.Discard
+        if r == QMessageBox.StandardButton.Discard:
+            self._drop_autosave()   # discarded edits must not come back as a "recovery"
+            return True
+        return False
+
+    # ------------------------------------------------------------------ autosave helpers
+    def autosave_base(self) -> Path:
+        """Folder (under the app cache dir) that holds autosaves of never-saved projects."""
+        return self.settings.autosave_base()
+
+    def _drop_autosave(self) -> None:
+        remove_file(autosave_path(self.doc.path) if self.doc.path else untitled_autosave_path(self.autosave_base()))
+
+    def _ask_recover(self, what: str) -> bool:
+        """Recover unsaved changes? (tests replace this). Escape recovers: it never deletes anything."""
+        box = QMessageBox(QMessageBox.Icon.Question, APP_NAME, f"Recover unsaved changes?\n\n{what}", parent=self)
+        rec = box.addButton("Recover", QMessageBox.ButtonRole.AcceptRole)
+        box.addButton("Discard", QMessageBox.ButtonRole.DestructiveRole)
+        box.setDefaultButton(rec)
+        box.setEscapeButton(rec)
+        box.exec()
+        return box.clickedButton() is rec
+
+    def _ask_overwrite_newer(self, path: Path) -> bool:
+        r = QMessageBox.warning(self, "Save", f"{path.name} was made by a newer Studio. Overwriting it will lose "
+                                              "data this version does not know. Overwrite anyway?",
+                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                QMessageBox.StandardButton.No)
+        return r == QMessageBox.StandardButton.Yes
+
+    def _notify(self, title: str, text: str) -> None:
+        QMessageBox.information(self, title, text)
+
+    def offer_untitled_recovery(self) -> bool:
+        """At startup: offer the autosave of a never-saved project left by a crash. True if recovered."""
+        a = recoverable_untitled(self.autosave_base())
+        if not a:
+            return False
+        if self._ask_recover("An unsaved new scenario was autosaved before the program closed unexpectedly."):
+            try:
+                p = Project.load(a)
+            except Exception as exc:  # noqa: BLE001
+                QMessageBox.critical(self, "Recover", f"Could not read the autosave:\n{exc}")
+                return False
+            self.doc.load(p)
+            self.doc.set_dirty(True)
+            self.statusBar().showMessage("Recovered the unsaved scenario.", 6000)
+            return True
+        remove_file(a)
+        return False
 
     def new_project(self):
         if not self._confirm_discard():
@@ -328,12 +379,31 @@ class MainWindow(QMainWindow):
             path, _ = QFileDialog.getOpenFileName(self, "Open scenario project", self._project_dir(), FILE_FILTER)
             if not path:
                 return
+        recovered = False
         try:
             p = Project.load(path)
+            auto = newer_autosave(path)
+            if auto:
+                if self._ask_recover(f"{Path(path).name} has an autosave newer than the saved file."):
+                    try:
+                        p = Project.load(auto)
+                        recovered = True
+                    except Exception as exc:  # noqa: BLE001
+                        QMessageBox.critical(self, "Recover", f"Could not read the autosave, opening the saved "
+                                                              f"file instead:\n{exc}")
+                else:
+                    remove_file(auto)
         except Exception as exc:  # noqa: BLE001
             QMessageBox.critical(self, "Open", f"Could not open {path}:\n{exc}")
             return
         self.doc.load(p, Path(path))
+        if recovered:
+            self.doc.set_dirty(True)
+        if p.loaded_from_newer_version:
+            self._notify("Newer file", f"{Path(path).name} was made by a newer version of CMO Scenario Studio "
+                                       f"(file format {p.loaded_from_newer_version}, this version reads "
+                                       f"{FORMAT_VERSION}). Some data may be missing here. To protect the original, "
+                                       "Save will ask for a new file name and autosave will not touch it.")
         self.settings.add_recent(str(path))
         self._maybe_switch_db(p)
         self.map_page.map.fit_project()
@@ -359,6 +429,11 @@ class MainWindow(QMainWindow):
     def save_project(self) -> bool:
         if not self.doc.path:
             return self.save_project_as()
+        if self.doc.project.loaded_from_newer_version:
+            self._notify("Save", f"{self.doc.path.name} was made by a newer version of CMO Scenario Studio. "
+                                 "Saving over it would lose data this version does not know, so choose a new "
+                                 "file name instead (Save As).")
+            return self.save_project_as()
         if not _writable_dir(self.doc.path.parent):
             QMessageBox.information(self, "Save", f"{self.doc.path.parent} cannot be written to (for example the "
                                                   "program folder in Program Files). Choose where to save it.")
@@ -371,6 +446,8 @@ class MainWindow(QMainWindow):
         except OSError as exc:
             QMessageBox.critical(self, "Save", str(exc))
             return False
+        remove_file(autosave_path(self.doc.path))
+        remove_file(untitled_autosave_path(self.autosave_base()))
         self.settings.add_recent(str(self.doc.path))
         self.statusBar().showMessage(f"Saved {self.doc.path}", 4000)
         return True
@@ -383,16 +460,30 @@ class MainWindow(QMainWindow):
             return False
         if not path.endswith(PROJECT_SUFFIX):
             path += PROJECT_SUFFIX
+        proj = self.doc.project
+        if proj.loaded_from_newer_version:
+            if self.doc.path and Path(path).resolve() == self.doc.path.resolve() \
+                    and not self._ask_overwrite_newer(Path(path)):
+                return False
+            proj.loaded_from_newer_version = 0   # the user chose where it goes: it is a normal file from now on
+            proj.version = FORMAT_VERSION
         self.doc.path = Path(path)
         self.settings.set_value("project_dir", str(Path(path).parent))
         return self.save_project()
 
     def _autosave(self):
-        if self.doc.dirty and self.doc.path:
-            try:
-                self.doc.project.save(self.doc.path.with_suffix(PROJECT_SUFFIX + ".autosave"))
-            except OSError:
-                pass
+        if not self.doc.dirty:
+            return
+        target = autosave_path(self.doc.path) if self.doc.path else untitled_autosave_path(self.autosave_base())
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            self.doc.project.save(target)
+            self._autosave_failing = False
+        except OSError as exc:
+            if not self._autosave_failing:   # once per failure streak
+                self._autosave_failing = True
+                self.statusBar().showMessage(f"Autosave failed ({exc.strerror or exc}). Save your work manually.",
+                                             10000)
 
     def _restart_autosave(self):
         m = self.settings.autosave_minutes
@@ -804,6 +895,9 @@ class MainWindow(QMainWindow):
         if not self._quitting_for_update and not self._confirm_discard():
             e.ignore()
             return
+        if self.doc.path:
+            remove_file(autosave_path(self.doc.path))
+        mark_clean_exit(self.autosave_base())
         self.settings.set_value("window_state", self.saveState())
         self.settings.set_value("window_geometry", self.saveGeometry())
         e.accept()

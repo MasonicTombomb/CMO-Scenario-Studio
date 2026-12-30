@@ -52,6 +52,8 @@ def main(argv: list[str] | None = None) -> int:
     win.show()
     if args.project:
         win.open_project(args.project)
+    else:
+        win.offer_untitled_recovery()
     return app.exec()
 
 
