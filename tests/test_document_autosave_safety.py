@@ -147,3 +147,36 @@ def test_recovered_autosave_removed_by_recovering_window(two_windows, tmp_path, 
     a.open_project(str(f))
     assert a.save_project()
     assert not auto.exists()
+
+
+def test_recovered_untitled_autosave_is_removed_by_save_as(tmp_path, monkeypatch):
+    """Recover an untitled crash leftover, then Save As: the leftover must go, or it is offered again next start."""
+    import os
+    from PyQt6.QtCore import QSettings
+    from PyQt6.QtWidgets import QApplication, QFileDialog
+    from cmo_studio.model.project import Project
+    from cmo_studio.settings import AppSettings
+    from cmo_studio.ui import document as D
+    from cmo_studio.ui.main_window import MainWindow
+    app = QApplication.instance() or QApplication([])
+    s = AppSettings()
+    s.q = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    s.q.setValue("cmo_dir", "")
+    s.tile_source = "None (offline grid)"
+    s.autosave_root = tmp_path / "appdata"
+    w = MainWindow(s)
+    w._notify = lambda *a: None
+    leftover = D.untitled_autosave_path(w.autosave_base())
+    leftover.parent.mkdir(parents=True, exist_ok=True)
+    w.doc.project.save(leftover)
+    t = __import__("time").time() + 30
+    os.utime(leftover, (t, t))
+    monkeypatch.setattr(w, "_ask_recover", lambda what: True)
+    assert w.offer_untitled_recovery()
+    target = tmp_path / "saved.cmoproj"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *a, **k: (str(target), ""))
+    assert w.save_project_as()
+    assert target.is_file()
+    assert not leftover.exists(), "the recovered untitled autosave was left behind"
+    w.doc.set_dirty(False)
+    w.close()

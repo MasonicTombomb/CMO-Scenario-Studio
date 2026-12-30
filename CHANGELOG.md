@@ -2,7 +2,8 @@
 
 ## 1.11.3 — 2026-12-30
 
-A second reliability patch. **Re-export** scenarios to get the two generated-Lua changes below; nothing else needs redoing.
+A reliability patch. It also contains everything listed under 1.11.2 below, which was never released on its own.
+**Re-export** scenarios to get the generated-Lua changes; nothing else needs redoing.
 
 - **Safer saving.** Projects and the callsign, area, template and route libraries are written to a temporary file,
   flushed to disk, then swapped in, and a brief lock by antivirus or OneDrive is retried. A failed save leaves no
@@ -31,7 +32,16 @@ A second reliability patch. **Re-export** scenarios to get the two generated-Lua
   commit and keep them current with Dependabot, run the release checks before the long build, grant write access
   only to the publishing job, and attach a build attestation to tagged releases
   (`gh attestation verify <file> --repo MasonicTombomb/CMO-Scenario-Studio`).
-- Tests: new tests for each fix above, including the real Lua engine for the generated-Lua changes.
+- **Error messages instead of crashes** when the area library, callsign library or course library is saved or exported
+  to a read-only folder or a full disk.
+- **Two windows on the same project** no longer delete each other's autosave on close, discard or save; a recovered
+  never-saved scenario is cleaned up once you Save As.
+- **A failed write** when saving a newer-format project to another name no longer drops its overwrite protection.
+- **Exporting a project made by a newer Studio** stamps the exported `project.cmoproj` copy with the current format and
+  the Export tab warns that it lacks the newer fields: keep the original project file.
+- **Fixed: a scenario folder name containing `]]`** ended the header comment of the generated variant launcher early.
+- Tests: new tests for each fix above. Generated Lua is now syntax-checked in CI without CMO using `lupa` (Lua 5.4),
+  and the keyboard-zoom, File > New recovery and library-export error tests can no longer pass or hang on a regression.
 
 ## 1.11.2 — 2026-12-30
 

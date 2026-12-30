@@ -319,6 +319,9 @@ class MainWindow(QMainWindow):
                 return False
             self.doc.load(p)
             self.doc.set_dirty(True)
+            stamp = file_stamp(a)
+            if stamp:
+                self._own_autosave[a] = stamp   # our recovery decision: Save As / close may delete it
             self.statusBar().showMessage("Recovered the unsaved scenario.", 6000)
             return True
         remove_file(a)
