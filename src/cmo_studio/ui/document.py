@@ -43,6 +43,15 @@ def newer_autosave(path: str | Path) -> Optional[Path]:
         return None
 
 
+def file_stamp(path: str | Path) -> Optional[tuple[int, int]]:
+    """(mtime_ns, size) of a file, or None if it is missing. Identifies "the autosave this window wrote"."""
+    try:
+        st = Path(path).stat()
+        return st.st_mtime_ns, st.st_size
+    except OSError:
+        return None
+
+
 def remove_file(path: Optional[str | Path]) -> None:
     """Delete a file, ignoring a missing file or a permission problem."""
     try:
@@ -134,11 +143,18 @@ class ProjectDocument(QObject):
 
     def save(self, path: Optional[Path] = None) -> Path:
         path = Path(path or self.path)
-        if self.project.loaded_from_newer_version and (self.path is None or
-                                                       path.resolve() != Path(self.path).resolve()):
-            self.project.loaded_from_newer_version = 0   # written somewhere new: it is now a normal file
-            self.project.version = FORMAT_VERSION
-        self.project.save(path)
+        proj = self.project
+        old_newer, old_version = proj.loaded_from_newer_version, proj.version
+        if old_newer and (self.path is None or path.resolve() != Path(self.path).resolve()):
+            # Written somewhere new: it becomes a normal file, but only if the write succeeds.
+            proj.loaded_from_newer_version = 0
+            proj.version = FORMAT_VERSION
+        try:
+            proj.save(path)
+        except BaseException:
+            proj.loaded_from_newer_version = old_newer
+            proj.version = old_version
+            raise
         self.path = path
         self.set_dirty(False)
         self.pathChanged.emit(str(path))
