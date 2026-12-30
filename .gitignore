@@ -24,3 +24,8 @@ docs/images/_shots.ini
 # Release builds
 release/
 packaging/version_info.txt
+
+# Graphify knowledge graph (local only)
+graphify-out/
+.graphify/
+raw/
