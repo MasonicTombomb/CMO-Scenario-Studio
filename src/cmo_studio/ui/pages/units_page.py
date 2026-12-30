@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QHeaderV
 
 from ...model.enums import UNIT_TYPES
 from ..forms import UnitForm
+from ..hints import attach_empty_hint, explain_disabled
 from ..widgets import IdCombo, PickerDialog
 from .base import AppContext, Page
 
@@ -18,6 +19,16 @@ COLUMNS = ["Name", "Side", "Type", "Class (database)", "DBID", "Count", "Starts 
 
 class UnitsPage(Page):
     title = "Units"
+    EMPTY_NO_UNITS = ("No units yet. Pick one in the Database panel and press Place on map, "
+                      "or use Tools > Create units in formation.")
+    EMPTY_NO_MATCH = "No units match the filter."
+    _BULK_TIPS = {
+        "Assign to mission...": "Add the selected units to a mission on the same side",
+        "Make formation": "Group the selected units into a formation",
+        "Set group...": "Give the selected units a group tag",
+        "Toggle reinforcement": "Mark or unmark the selected units as reinforcements",
+        "Delete selected": "Delete the selected units (and anything they host)",
+    }
 
     def __init__(self, ctx: AppContext, parent=None):
         super().__init__(ctx, parent)
@@ -57,22 +68,30 @@ class UnitsPage(Page):
         self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self._context_menu)
         ll.addWidget(self.table)
+        self.empty_hint = attach_empty_hint(self.table, self.EMPTY_NO_UNITS)
         bulk = QHBoxLayout()
+        self._bulk_btns = []
         edit_btn = QPushButton("Edit selected...")
         edit_btn.setProperty("primary", True)
         edit_btn.setToolTip("Change fields on every selected unit at once (Ctrl+Shift+E)")
         edit_btn.clicked.connect(self._bulk_edit)
         bulk.addWidget(edit_btn)
+        self._bulk_btns.append(edit_btn)
         cs_btn = QPushButton("Callsigns...")
-        cs_btn.setToolTip("Name the selected aircraft from the callsign library (Ctrl+Shift+C)")
+        cs_btn.setToolTip("Name the selected aircraft from the callsign library; with nothing selected, every aircraft (Ctrl+Shift+C)")
         cs_btn.clicked.connect(self._callsigns)
         bulk.addWidget(cs_btn)
         for text, fn in (("Assign to mission...", self._assign), ("Make formation", self._formation),
                          ("Set group...", self._group),
                          ("Toggle reinforcement", self._toggle_reserve), ("Delete selected", self._delete)):
             b = QPushButton(text)
+            b.setToolTip(self._BULK_TIPS[text])
             b.clicked.connect(fn)
             bulk.addWidget(b)
+            self._bulk_btns.append(b)
+        for b in self._bulk_btns:
+            explain_disabled(b, "Select one or more units in the table first.")
+        self._update_buttons()
         bulk.addStretch()
         self.summary = QPushButton("")
         self.summary.setFlat(True)
@@ -145,6 +164,9 @@ class UnitsPage(Page):
         self.table.setSortingEnabled(True)
         self.table.resizeColumnsToContents()
         total = sum(u.count for u in p.units)
+        filtered = bool(text or sid or typ)
+        self.empty_hint.setText(self.EMPTY_NO_MATCH if filtered and p.units else self.EMPTY_NO_UNITS)
+        self._update_buttons()
         self.summary.setText(f"{rows} shown · {len(p.units)} entries · {total} units")
 
     def _selected_ids(self) -> list[str]:
@@ -155,8 +177,14 @@ class UnitsPage(Page):
                 ids.append(it.data(Qt.ItemDataRole.UserRole))
         return ids
 
+    def _update_buttons(self) -> None:
+        has = bool(self.table.selectionModel().selectedRows())
+        for b in self._bulk_btns:
+            b.setEnabled(has)
+
     def _selection(self):
         ids = self._selected_ids()
+        self._update_buttons()
         if len(ids) == 1:
             self._selecting = True
             self.doc.select(ids[0], self)

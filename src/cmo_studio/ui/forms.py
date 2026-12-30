@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, 
 from ..geo import polygon_centroid
 from ..model.enums import HOST_TYPES, PROFICIENCY
 from .pages.base import AppContext, Binder, Page
+from .hints import explain_disabled
 from .widgets import ColorButton, CoordEdit, IdCombo, KeyValueTable, hint_label
 
 
@@ -53,6 +54,8 @@ class UnitForm(_Scroll):
         self.header.setProperty("heading", True)
         self.header.setWordWrap(True)
         lay.addWidget(self.header)
+        self.empty_note = hint_label("Select a unit in the table to edit it here.")
+        lay.addWidget(self.empty_note)
 
         g = QGroupBox("Identity")
         f = QFormLayout(g)
@@ -88,6 +91,8 @@ class UnitForm(_Scroll):
         self.coords.coordsEdited.connect(self._coords)
         row.addWidget(self.coords, 1)
         go = QPushButton("Show")
+        go.setToolTip("Centre the map on this unit")
+        explain_disabled(go, "Select a unit in the table first.")
         go.clicked.connect(lambda: (u := self.project.unit(self.uid)) and self.centerRequested.emit(u.lat, u.lon))
         row.addWidget(go)
         f.addRow("Lat, lon:", row)
@@ -184,8 +189,12 @@ class UnitForm(_Scroll):
 
         row = QHBoxLayout()
         dup = QPushButton("Duplicate")
+        dup.setToolTip("Make a copy of this unit")
+        explain_disabled(dup, "Select a unit in the table first.")
         dup.clicked.connect(self._duplicate)
         dele = QPushButton("Delete unit")
+        dele.setToolTip("Delete this unit and anything it hosts")
+        explain_disabled(dele, "Select a unit in the table first.")
         dele.clicked.connect(self._delete)
         row.addWidget(dup)
         row.addStretch()
@@ -193,6 +202,7 @@ class UnitForm(_Scroll):
         lay.addLayout(row)
         lay.addStretch()
         self.body.setEnabled(False)
+        explain_disabled(self.body, "Select a unit in the table first.")
 
     # ------------------------------------------------------------------ load
     def set_unit(self, uid: str) -> None:
@@ -202,6 +212,7 @@ class UnitForm(_Scroll):
     def refresh(self) -> None:
         u = self.project.unit(self.uid)
         self.body.setEnabled(u is not None)
+        self.empty_note.setVisible(u is None)
         self.side.set_items(side_items(self.project), keep=False)
         if not u:
             self.header.setText("No unit selected")
@@ -246,6 +257,8 @@ class UnitForm(_Scroll):
         self.course_btn.clicked.connect(self._edit_course)
         self.course_clear = QPushButton("Clear")
         self.course_clear.setToolTip("Remove the whole course")
+        explain_disabled(self.course_btn, "Facilities cannot move, so they have no course.")
+        explain_disabled(self.course_clear, "This unit has no course to clear.")
         self.course_clear.clicked.connect(self._clear_course)
         row.addWidget(self.course_btn, 1)
         row.addWidget(self.course_clear)
@@ -406,13 +419,18 @@ class RPForm(_Scroll):
         self.coords.coordsEdited.connect(self._coords)
         row.addWidget(self.coords, 1)
         go = QPushButton("Show")
+        go.setToolTip("Centre the map on this reference point")
+        explain_disabled(go, "Select a reference point in the list first.")
         go.clicked.connect(self._show)
         row.addWidget(go)
         f.addRow("Lat, lon:", row)
         self.lay.addLayout(f)
         dele = QPushButton("Delete reference point")
+        dele.setToolTip("Delete this reference point")
+        explain_disabled(dele, "Select a reference point in the list first.")
         dele.clicked.connect(self._delete)
         self.lay.addWidget(dele, 0, Qt.AlignmentFlag.AlignRight)
+        explain_disabled(self.body, "Select a reference point in the list first.")
         self.lay.addWidget(hint_label("Reference points can be used in Lua (ScenEdit_GetReferencePoint) and as "
                                       "markers for players. Areas (polygons) are drawn with the area tool."))
         self.lay.addStretch()
@@ -453,6 +471,8 @@ class RPForm(_Scroll):
 
 # =============================================================================== zone
 class ZoneForm(_Scroll):
+    _ZONE_TIPS = {"Add corner": "Add a corner after the selected one", "Remove corner": "Remove the selected corner",
+                  "Reverse": "Reverse the order of the corners", "Show": "Centre the map on this area"}
     centerRequested = pyqtSignal(float, float)
 
     def __init__(self, ctx: AppContext, parent=None):
@@ -493,6 +513,8 @@ class ZoneForm(_Scroll):
         for text, fn in (("Add corner", self._add_point), ("Remove corner", self._remove_point),
                          ("Reverse", self._reverse), ("Show", self._show)):
             btn = QPushButton(text)
+            btn.setToolTip(self._ZONE_TIPS[text])
+            explain_disabled(btn, "Select an area in the list first.")
             btn.clicked.connect(fn)
             row.addWidget(btn)
         row.addStretch()
@@ -503,13 +525,17 @@ class ZoneForm(_Scroll):
         self.notes.setPlaceholderText("Notes (not exported)")
         self.notes.setMaximumHeight(60)
         self.lay.addWidget(self.notes)
+        explain_disabled(self.body, "Select an area in the list first.")
         row = QHBoxLayout()
         lib = QPushButton("Save to area library...")
         lib.setToolTip("Keep this area in your area library to reuse it in other scenarios")
+        explain_disabled(lib, "Select an area in the list first.")
         lib.clicked.connect(lambda: self.ctx.window and self.ctx.window.save_zone_to_library(self.zid))
         row.addWidget(lib)
         row.addStretch()
         dele = QPushButton("Delete area")
+        dele.setToolTip("Delete this area")
+        explain_disabled(dele, "Select an area in the list first.")
         dele.clicked.connect(self._delete)
         row.addWidget(dele)
         self.lay.addLayout(row)

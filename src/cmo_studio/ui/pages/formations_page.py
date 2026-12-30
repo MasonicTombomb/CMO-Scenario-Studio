@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, Q
 from ...model.formations import NM_PER, PRESETS, apply_formation, preset, stations
 from ...model.project import Formation, Unit, new_id
 from ..formation_widgets import FormationPreview, PresetCombo, TemplateParams, fmt_dist
+from ..hints import attach_empty_hint, explain_disabled
 from ..widgets import CoordEdit, IdCombo, PickerDialog, hint_label
 from .base import AppContext, Binder, Page
 
@@ -81,17 +82,25 @@ class FormationsPage(Page):
         self.list = QListWidget()
         self.list.currentItemChanged.connect(self._pick)
         ll.addWidget(self.list)
+        attach_empty_hint(self.list, "No formations yet. Press Create units in formation..., or From units... "
+                                     "to group units already on the map.")
         create = QPushButton("Create units in formation...")
         create.setProperty("primary", True)
         create.setToolTip("Build a new group from database entries (e.g. 1 carrier + 6 escorts) in any layout")
         create.clicked.connect(self.open_creator)
         ll.addWidget(create)
         row = QHBoxLayout()
-        for text, fn in (("From units...", self._from_units), ("Duplicate", self._duplicate),
-                         ("Delete", self._delete)):
+        self._list_btns = []
+        for text, fn, tip in (("From units...", self._from_units, "Group units already in the scenario into a formation"),
+                              ("Duplicate", self._duplicate, "Make a copy of the selected formation"),
+                              ("Delete", self._delete, "Delete the selected formation (its units stay)")):
             b = QPushButton(text)
+            b.setToolTip(tip)
             b.clicked.connect(fn)
             row.addWidget(b)
+            if text != "From units...":
+                explain_disabled(b, "Select a formation in the list first.")
+                self._list_btns.append(b)
         ll.addLayout(row)
         ll.addWidget(hint_label("A formation is a lead plus members kept on stations. With 'keep on station' "
                                 "ticked, moving the lead (or any member) on the map moves the whole group. "
@@ -175,13 +184,21 @@ class FormationsPage(Page):
         self.members.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.members.setMaximumHeight(170)
         gl.addWidget(self.members)
+        attach_empty_hint(self.members, "No members yet. Press Add... to choose units.")
+        self._member_btns = {}
         row = QHBoxLayout()
         for text, fn in (("Add...", self._add_members), ("Remove", self._remove_members),
                          ("Up", lambda: self._move_member(-1)), ("Down", lambda: self._move_member(1)),
                          ("Make lead", self._make_lead)):
             btn = QPushButton(text)
+            btn.setToolTip(self._MEMBER_TIPS[text])
             btn.clicked.connect(fn)
             row.addWidget(btn)
+            self._member_btns[text] = btn
+            if text != "Add...":
+                explain_disabled(btn, "Select one or more members in the list first.")
+        explain_disabled(self._member_btns["Add..."], "Select a formation in the list first.")
+        self.members.itemSelectionChanged.connect(self._update_buttons)
         row.addStretch()
         gl.addLayout(row)
         v.addWidget(g)
@@ -206,8 +223,13 @@ class FormationsPage(Page):
         v.addWidget(g)
         row = QHBoxLayout()
         apply_btn = QPushButton("Put members on station now")
+        apply_btn.setToolTip("Move every member to its station around the lead now")
+        explain_disabled(apply_btn, "Select a formation in the list first.")
         apply_btn.clicked.connect(self._apply_now)
         show = QPushButton("Show on map")
+        show.setToolTip("Centre the map on this formation")
+        explain_disabled(show, "Select a formation in the list first.")
+        self._editor_btns = (apply_btn, show)
         show.clicked.connect(self._show_on_map)
         row.addWidget(apply_btn)
         row.addWidget(show)
@@ -228,8 +250,22 @@ class FormationsPage(Page):
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         rl.addWidget(self.table, 2)
+        attach_empty_hint(self.table, "Select a formation to see its stations.")
         split.addWidget(right)
         split.setSizes([260, 520, 520])
+
+    _MEMBER_TIPS = {"Add...": "Add units to this formation", "Remove": "Take the selected members out of the formation",
+                    "Up": "Move the selected member earlier in the station order",
+                    "Down": "Move the selected member later in the station order",
+                    "Make lead": "Make the selected member the lead of the formation"}
+
+    def _update_buttons(self) -> None:
+        has_f = self._f() is not None
+        has_sel = bool(self.members.selectedItems())
+        for b in self._list_btns + list(self._editor_btns):
+            b.setEnabled(has_f)
+        for text, b in self._member_btns.items():
+            b.setEnabled(has_f and (text == "Add..." or has_sel))
 
     # ------------------------------------------------------------------ helpers
     def _f(self) -> Optional[Formation]:
@@ -325,6 +361,7 @@ class FormationsPage(Page):
                 self.members.addItem(it)
         finally:
             self._loading = False
+            self._update_buttons()
         self._show_geometry()
 
     def _show_geometry(self):

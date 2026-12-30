@@ -37,6 +37,7 @@ class TimelineCanvas(QWidget):
         self.px_per_hour = 30.0
         self.selected_id = ""
         self.clash_ids: set[str] = set()
+        self.empty_text = ""
 
     # ------------------------------------------------------------------ data
     def set_rows(self, tl: Timeline, rows: list[Row]) -> None:
@@ -81,6 +82,11 @@ class TimelineCanvas(QWidget):
         vis = self.visibleRegion().boundingRect()
         p.fillRect(vis, QColor("#1b1d21"))
         if not self.tl:
+            return
+        if not self.rows:
+            p.setPen(QColor("#8b8f99"))
+            p.drawText(QRectF(vis).adjusted(24, 24, -24, -24),
+                       int(Qt.AlignmentFlag.AlignCenter) | int(Qt.TextFlag.TextWordWrap), self.empty_text)
             return
         tl = self.tl
         small = QFont(p.font())
@@ -248,6 +254,9 @@ class TimelineCanvas(QWidget):
 
 
 class TimelinePage(Page):
+    EMPTY_NONE = ("Nothing to show yet. Timed events appear here once the Events tab has timed triggers; "
+                  "missions with a start time and unit courses show up too.")
+    EMPTY_FILTERED = "No rows match the filter or the ticked boxes above."
     title = "Timeline"
 
     def __init__(self, ctx: AppContext, parent=None):
@@ -257,6 +266,7 @@ class TimelinePage(Page):
         self.filter = QLineEdit()
         self.filter.setPlaceholderText("Filter events, missions and courses...")
         self.filter.setClearButtonEnabled(True)
+        self.filter.setToolTip("Show only rows whose name or details contain these words")
         self.filter.textChanged.connect(lambda *_: self._apply())
         bar.addWidget(self.filter, 1)
         self.missions = QCheckBox("Missions")
@@ -274,9 +284,11 @@ class TimelinePage(Page):
         for cb in (self.missions, self.courses, self.weather, self.conditional, self.sort_time):
             cb.toggled.connect(lambda *_: self._apply())
             bar.addWidget(cb)
-        for text, fn in (("Fit", self._fit), ("Zoom in", lambda: self._zoom(1.5)),
-                         ("Zoom out", lambda: self._zoom(1 / 1.5))):
+        for text, fn, tip in (("Fit", self._fit, "Fit the whole scenario into the window"),
+                              ("Zoom in", lambda: self._zoom(1.5), "Zoom in (or Ctrl+wheel)"),
+                              ("Zoom out", lambda: self._zoom(1 / 1.5), "Zoom out (or Ctrl+wheel)")):
             b = QPushButton(text)
+            b.setToolTip(tip)
             b.clicked.connect(fn)
             bar.addWidget(b)
         lay.addLayout(bar)
@@ -336,6 +348,7 @@ class TimelinePage(Page):
             order = {"weather": 0, "event": 1, "mission": 2, "course": 3}
             rows.sort(key=lambda r: (order.get(r.kind, 3), r.first_time() if r.first_time() is not None else big,
                                      r.name.lower()))
+        self.canvas.empty_text = (self.EMPTY_FILTERED if words or self._tl.rows else self.EMPTY_NONE)
         self.canvas.set_rows(self._tl, rows)
 
     def _fit(self):

@@ -52,6 +52,7 @@ class MapPage(Page):
         tb.addWidget(QLabel(" New objects on: "))
         self.side_combo = IdCombo()
         self.side_combo.setMinimumWidth(110)
+        self.side_combo.setToolTip("Units, areas and reference points you add on the map go to this side")
         tb.addWidget(self.side_combo)
         tb.addSeparator()
         tpl = QAction("Templates...", self)
@@ -65,6 +66,7 @@ class MapPage(Page):
         tb.addAction(areas)
         tb.addSeparator()
         fit = QAction("Fit all", self)
+        fit.setToolTip("Zoom the map to show everything in the scenario")
         fit.triggered.connect(lambda: self.map.fit_project())
         tb.addAction(fit)
         # what the map shows: layers and sides, in one drop-down to keep the toolbar short
