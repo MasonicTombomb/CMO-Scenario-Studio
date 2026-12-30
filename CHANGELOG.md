@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.13.0 — 2026-12-30
+
+No project-format or export change: existing projects and exported scenarios work as before.
 
 - **NATO / APP-6 map symbols.** A new *Map symbols* choice in Settings draws units as NATO-style frames: blue for your own
   side, red for hostile, green for neutral and yellow for unknown (from the side postures, as seen from the side chosen
