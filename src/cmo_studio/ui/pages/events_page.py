@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDateTimeEdit, QFormLayout, Q
 from ...export.compiler import CompileError, compile_event
 from ...model.enums import ACTION_TYPES, CONDITION_TYPES, REGULAR_INTERVALS, TRIGGER_TYPES
 from ...model.project import Action, Condition, Event, Trigger, new_id
+from ..hints import attach_empty_hint, explain_disabled
 from ..widgets import CodeEditor, IdCombo, hint_label
 from .base import AppContext, Binder, Page
 
@@ -137,10 +138,14 @@ class ItemList(QWidget):
     def __init__(self, title: str, types: dict, parent=None):
         super().__init__(parent)
         self.types = types
+        self.title = title
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         self.list = QListWidget()
         self.list.setMaximumHeight(130)
+        attach_empty_hint(self.list, f"No {title}s. Use Add {title} to choose "
+                          + {"trigger": "what starts this event.", "condition": "what must be true.",
+                             "action": "what happens."}.get(title, "one."))
         lay.addWidget(self.list)
         row = QHBoxLayout()
         self.add = QPushButton(f"Add {title} ▾")
@@ -152,6 +157,10 @@ class ItemList(QWidget):
         self.remove = QPushButton("Remove")
         self.up = QPushButton("↑")
         self.down = QPushButton("↓")
+        self.add.setToolTip(f"Choose a type of {title} to add to this event.")
+        self.remove.setToolTip(f"Remove the selected {title}.")
+        self.up.setToolTip(f"Move the selected {title} up.")
+        self.down.setToolTip(f"Move the selected {title} down.")
         for b in (self.add, self.remove, self.up, self.down):
             row.addWidget(b)
         row.addStretch()
@@ -174,6 +183,8 @@ class EventsPage(Page):
         ll.setContentsMargins(0, 0, 0, 0)
         self.list = QListWidget()
         self.list.currentItemChanged.connect(self._pick)
+        attach_empty_hint(self.list, "No events yet. Press New to add one: an event is triggers + conditions + "
+                                     "actions, for example Unit destroyed -> Show message.")
         ll.addWidget(self.list)
         row = QHBoxLayout()
         new = QPushButton("New ▾")
@@ -187,10 +198,14 @@ class EventsPage(Page):
             for r in (x for x in RECIPES if x.category == cat):
                 sub_menu.addAction(r.name + "...", lambda rid=r.id: self._from_recipe(rid))
         new.setMenu(menu)
+        new.setToolTip("Add a blank event, or start from a ready-made recipe.")
         row.addWidget(new)
-        for text, fn in (("Duplicate", self._dup), ("Delete", self._delete)):
-            b = QPushButton(text)
+        self.dup_btn, self.del_btn = QPushButton("Duplicate"), QPushButton("Delete")
+        for b, fn, tip in ((self.dup_btn, self._dup, "Make a copy of the selected event."),
+                           (self.del_btn, self._delete, "Delete the selected event.")):
+            b.setToolTip(tip)
             b.clicked.connect(fn)
+            explain_disabled(b, "Select or create an event first.")
             row.addWidget(b)
         ll.addLayout(row)
         split.addWidget(left)
@@ -232,6 +247,8 @@ class EventsPage(Page):
             il.down.clicked.connect(lambda _c, k=key: self._move_item(k, 1))
             il.list.currentRowChanged.connect(lambda r, k=key: self._pick_item(k, r))
             gl.addWidget(il)
+            for w in (il.add, il.remove, il.up, il.down):
+                explain_disabled(w, "Select or create an event first.")
             self.lists[key] = il
             ml.addWidget(g)
         split.addWidget(mid)
@@ -291,7 +308,7 @@ class EventsPage(Page):
                 il.list.addItem(f"{types.get(item.type, (item.type,))[0]}{self._summary(item)}")
             il.list.blockSignals(False)
             il.setEnabled(e is not None)
-        for w in (self.name, self.rep, self.act, self.shown, self.prob):
+        for w in (self.name, self.rep, self.act, self.shown, self.prob, self.dup_btn, self.del_btn):
             w.setEnabled(e is not None)
         kind, idx = self.sel
         if e and kind and 0 <= idx < len(getattr(e, kind)):

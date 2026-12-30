@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QColorDialog, QComboBox, QDialog
                              QVBoxLayout, QWidget)
 
 from ..geo import format_latlon, parse_latlon
+from .hints import attach_empty_hint, explain_disabled
 
 
 def mono_font(size: int = 10) -> QFont:
@@ -353,7 +354,7 @@ class IdListEditor(QWidget):
 
     idsChanged = pyqtSignal(list)
 
-    def __init__(self, title: str, parent=None):
+    def __init__(self, title: str, parent=None, empty_text: str = ""):
         super().__init__(parent)
         self.title = title
         self._ids: list[str] = []
@@ -363,10 +364,16 @@ class IdListEditor(QWidget):
         lay.setContentsMargins(0, 0, 0, 0)
         self.list = QListWidget()
         self.list.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        attach_empty_hint(self.list, empty_text or f"Nothing here yet. Press Add... ({title.lower()}).")
         lay.addWidget(self.list)
         row = QHBoxLayout()
         self.add_btn = QPushButton("Add...")
         self.del_btn = QPushButton("Remove")
+        self.add_btn.setToolTip("Choose items to add to this list.")
+        self.del_btn.setToolTip("Remove the selected items from this list.")
+        explain_disabled(self.del_btn, "Select one or more items in the list first.")
+        self.del_btn.setEnabled(False)
+        self.list.itemSelectionChanged.connect(lambda: self.del_btn.setEnabled(bool(self.list.selectedItems())))
         self.add_btn.clicked.connect(self._add)
         self.del_btn.clicked.connect(self._remove)
         row.addWidget(self.add_btn)
@@ -431,7 +438,8 @@ class KeyValueTable(QWidget):
 
     dataChanged = pyqtSignal(dict)
 
-    def __init__(self, key_label: str = "Key", value_label: str = "Value", parent=None, typed: bool = True):
+    def __init__(self, key_label: str = "Key", value_label: str = "Value", parent=None, typed: bool = True,
+                 empty_text: str = ""):
         super().__init__(parent)
         self.typed = typed
         lay = QVBoxLayout(self)
@@ -441,10 +449,16 @@ class KeyValueTable(QWidget):
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.verticalHeader().setVisible(False)
         self.table.itemChanged.connect(self._changed)
+        attach_empty_hint(self.table, empty_text or "Nothing here yet. Press Add to create a row.")
         lay.addWidget(self.table)
         row = QHBoxLayout()
         add = QPushButton("Add")
         rem = QPushButton("Remove")
+        add.setToolTip("Add a new row.")
+        rem.setToolTip("Remove the selected rows.")
+        explain_disabled(rem, "Select a row first.")
+        rem.setEnabled(False)
+        self.table.itemSelectionChanged.connect(lambda: rem.setEnabled(bool(self.table.selectedIndexes())))
         add.clicked.connect(self._add)
         rem.clicked.connect(self._remove)
         row.addWidget(add)
