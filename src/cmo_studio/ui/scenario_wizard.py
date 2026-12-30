@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
-from PySide6.QtCore import QDateTime, Qt, QTimeZone
+from PySide6.QtCore import QDate, QDateTime, Qt, QTime, QTimeZone
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDateTimeEdit, QFormLayout, QLabel, QLineEdit, QListWidget,
                              QListWidgetItem, QRadioButton, QSpinBox, QVBoxLayout, QWizard, QWizardPage)
 
@@ -40,7 +38,7 @@ class ScenarioWizard(QWizard):
         self.dbfile.addItems(dbs or [default_db or ""])
         if default_db:
             self.dbfile.setCurrentText(default_db)
-        self.start = QDateTimeEdit(QDateTime(datetime(2030, 3, 1, 6, 0, tzinfo=timezone.utc).astimezone(timezone.utc)))
+        self.start = QDateTimeEdit(QDateTime(QDate(2030, 3, 1), QTime(6, 0), QTimeZone.utc()))
         self.start.setTimeZone(QTimeZone.utc())
         self.start.setDisplayFormat("yyyy-MM-dd HH:mm 'Z'")
         self.start.setCalendarPopup(True)
