@@ -19,7 +19,7 @@ from ..paths import docs_dir, examples_dir, is_frozen
 from ..settings import AppSettings
 from .db_browser import DBBrowser, DBManager
 from .dialogs import AboutDialog, IssuesPanel, NewProjectDialog, SettingsDialog
-from .document import (ProjectDocument, autosave_path, mark_clean_exit, newer_autosave, recoverable_untitled,
+from .document import (ProjectDocument, autosave_path, file_stamp, mark_clean_exit, newer_autosave, recoverable_untitled,
                        remove_file, untitled_autosave_path)
 from .pages.areas_page import AreasPage
 from .pages.base import AppContext
@@ -114,6 +114,7 @@ class MainWindow(QMainWindow):
         self._newer_origin: Optional[Path] = None   # newer-format file a running Save As started from
         self._recovery_offered = False   # was the crash-leftover of a never-saved project offered yet
         self._autosave_failing = False
+        self._own_autosave: dict[Path, tuple[int, int]] = {}   # autosave file -> stamp of what THIS window wrote
         self.autosave = QTimer(self)
         self.autosave.timeout.connect(self._autosave)
         self._restart_autosave()
@@ -273,7 +274,16 @@ class MainWindow(QMainWindow):
         return self.settings.autosave_base()
 
     def _drop_autosave(self) -> None:
-        remove_file(autosave_path(self.doc.path) if self.doc.path else untitled_autosave_path(self.autosave_base()))
+        self._release_autosave(autosave_path(self.doc.path) if self.doc.path
+                               else untitled_autosave_path(self.autosave_base()))
+
+    def _release_autosave(self, target: Path) -> None:
+        """Delete an autosave only if it is still the one this window wrote (or recovered). Another window on
+        the same project may have written it since; that one is theirs and must survive."""
+        stamp = self._own_autosave.get(target)
+        if stamp is not None and file_stamp(target) == stamp:
+            remove_file(target)
+            self._own_autosave.pop(target, None)
 
     def _ask_recover(self, what: str) -> bool:
         """Recover unsaved changes? (tests replace this). Escape recovers: it never deletes anything."""
@@ -395,6 +405,9 @@ class MainWindow(QMainWindow):
                     try:
                         p = Project.load(auto)
                         recovered = True
+                        stamp = file_stamp(auto)
+                        if stamp:
+                            self._own_autosave[auto] = stamp   # our recovery decision: we may delete it later
                     except Exception as exc:  # noqa: BLE001
                         QMessageBox.critical(self, "Recover", f"Could not read the autosave, opening the saved "
                                                               f"file instead:\n{exc}")
@@ -465,7 +478,7 @@ class MainWindow(QMainWindow):
         except OSError as exc:
             QMessageBox.critical(self, "Save", str(exc))
             return False
-        remove_file(autosave_path(self.doc.path))
+        self._release_autosave(autosave_path(self.doc.path))
         self.settings.add_recent(str(self.doc.path))
         self.statusBar().showMessage(f"Saved {self.doc.path}", 4000)
         return True
@@ -511,7 +524,7 @@ class MainWindow(QMainWindow):
             self.settings.set_value("project_dir", str(Path(path).parent))
         if ok and was_untitled:
             # Only this window's own never-saved autosave goes; another session's crash leftover must survive.
-            remove_file(untitled_autosave_path(self.autosave_base()))
+            self._release_autosave(untitled_autosave_path(self.autosave_base()))
         return ok
 
     def _autosave(self):
@@ -521,6 +534,9 @@ class MainWindow(QMainWindow):
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
             self.doc.project.save(target)
+            stamp = file_stamp(target)
+            if stamp:
+                self._own_autosave[target] = stamp
             self._autosave_failing = False
         except OSError as exc:
             if not self._autosave_failing:   # once per failure streak
@@ -939,7 +955,7 @@ class MainWindow(QMainWindow):
             e.ignore()
             return
         if self.doc.path:
-            remove_file(autosave_path(self.doc.path))
+            self._release_autosave(autosave_path(self.doc.path))
         else:
             # Only a never-saved window owns the untitled autosave. A window with a file open must leave a crash
             # leftover alone (and must not stamp the clean-exit marker over it) so it is still offered next time.
