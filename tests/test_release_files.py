@@ -77,3 +77,13 @@ def test_notices_cover_pyside6_lgpl():
     t = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
     for need in ("PySide6", "LGPL", "code.qt.io", "download.qt.io", "PyQt6"):
         assert need in t, need
+
+
+def test_lgpl_texts_are_in_the_repo_and_named_in_the_notices():
+    """The Qt (LGPLv3) notice promises licences/LGPL-3.0.txt and GPL-3.0.txt next to the program."""
+    root = Path(__file__).resolve().parents[1]
+    for name in ("LGPL-3.0.txt", "GPL-3.0.txt"):
+        text = (root / "licenses" / name).read_text(encoding="utf-8")
+        assert "Version 3, 29 June 2007" in text
+        assert name in (root / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+    assert '"licenses"' in (root / "packaging" / "build_release.py").read_text(encoding="utf-8")

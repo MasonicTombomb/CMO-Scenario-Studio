@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.13.1 — 2026-12-30
+
+A licensing release. **There is no change you will notice:** your projects, exported scenarios and settings work exactly as
+before.
+
+- **The user interface toolkit changed from PyQt6 to PySide6** (Qt for Python). PyQt6 is licensed under the GPLv3 or a
+  commercial licence, which does not fit the studio's MIT licence; PySide6 is licensed under the LGPLv3, which does.
+  `THIRD_PARTY_NOTICES.md` and the new `licenses` folder (LGPLv3 and GPLv3 texts) ship with the program, and name the exact
+  Qt version and where its source is.
+- **Fixed: the template, area and callsign library windows could not be closed** with *Esc*, the *Close* button or the
+  window's *X*. They now close, and still ask before discarding unsaved changes.
+- The build now checks that the window, HTTPS, style and icon plug-ins and the licence texts are in the package.
+- Tests: new tests for settings continuity (settings written by the old build read back unchanged), dialog closing, the
+  wizard's time zone, the PDF fallback, the map, and the licence files.
+
 ## 1.13.0 — 2026-12-30
 
 No project-format or export change: existing projects and exported scenarios work as before.

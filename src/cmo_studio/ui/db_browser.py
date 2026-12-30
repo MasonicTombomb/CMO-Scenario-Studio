@@ -50,8 +50,8 @@ class _NumItem(QTableWidgetItem):
     def __lt__(self, other):
         try:
             return int(self.text() or 0) < int(other.text() or 0)
-        except ValueError:
-            return super().__lt__(other)
+        except ValueError:   # not a number: plain text order (super().__lt__ would recurse under PySide6)
+            return self.text() < other.text()
 
 
 class DBBrowser(QWidget):

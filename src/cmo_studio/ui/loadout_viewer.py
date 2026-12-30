@@ -39,8 +39,8 @@ class _Num(QTableWidgetItem):
         a, b = self.data(Qt.ItemDataRole.UserRole + 1), other.data(Qt.ItemDataRole.UserRole + 1)
         try:
             return float(a or 0) < float(b or 0)
-        except (TypeError, ValueError):
-            return super().__lt__(other)
+        except (TypeError, ValueError):   # not a number: text order (super().__lt__ would recurse under PySide6)
+            return self.text() < other.text()
 
 
 def _table(headers: list[str], stretch: int = 1) -> QTableWidget:

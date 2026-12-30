@@ -84,6 +84,8 @@ def build() -> Path:
     # User-facing files next to the exe
     for name in ("README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md"):
         shutil.copy2(ROOT / name, out / name)
+    # licence texts the Qt (LGPLv3) notice refers to
+    shutil.copytree(ROOT / "licenses", out / "licenses", dirs_exist_ok=True)
     # the PDF manuals and Markdown docs; the manual sources and README screenshots stay in the repository
     shutil.copytree(ROOT / "docs", out / "docs", dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("manual", "images"))
@@ -197,8 +199,25 @@ def smoke_test_installer(setup: Path) -> None:
 
 
 # ------------------------------------------------------------------ tests and packaging
+def check_qt_bundle(out: Path) -> None:
+    """The headless smoke test never starts Qt, so check the pieces a window, HTTPS tiles and icons need are bundled."""
+    need = ("platforms/qwindows.dll", "styles/qmodernwindowsstyle.dll", "imageformats/qsvg.dll",
+            "iconengines/qsvgicon.dll", "tls/qschannelbackend.dll", "Qt6Core.dll", "Qt6Gui.dll", "Qt6Widgets.dll",
+            "Qt6Network.dll")
+    missing = [n for n in need if not any(p.as_posix().endswith(n) for p in out.rglob(Path(n).name))]
+    if missing:
+        raise SystemExit(f"Qt bundle check failed: missing {', '.join(missing)} in {out}")
+    if any(out.rglob("PyQt6")):
+        raise SystemExit("Qt bundle check failed: a PyQt6 folder is in the build (licence).")
+    for lic in ("LGPL-3.0.txt", "GPL-3.0.txt"):
+        if not (out / "licenses" / lic).is_file():
+            raise SystemExit(f"Qt bundle check failed: licenses\\{lic} is missing.")
+    print("qt bundle check: OK (platform, style, image, icon and TLS plugins, Qt DLLs, licence texts; no PyQt6)")
+
+
 def smoke_test(out: Path) -> None:
     """Run the frozen exe headless: export + dry-run the example."""
+    check_qt_bundle(out)
     exe = out / f"{APP}.exe"
     with tempfile.TemporaryDirectory() as tmp:
         args = [str(exe), str(out / "examples" / "Baltic Sentinel.cmoproj"), "--export", tmp]

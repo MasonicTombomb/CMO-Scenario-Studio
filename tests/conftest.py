@@ -23,7 +23,7 @@ def _cmo_dir():
     try:
         from cmo_studio.settings import detect_cmo_dir
         return detect_cmo_dir()
-    except Exception:  # noqa: BLE001 - PyQt may be missing in a minimal CI
+    except Exception:  # noqa: BLE001 - Qt may be missing in a minimal CI
         return None
 
 
