@@ -31,9 +31,12 @@ class _EmptyHint(QObject):
         return False
 
     def update(self, *_):
-        self.label.setGeometry(self.view.viewport().rect())
-        self.label.setVisible(self.view.model().rowCount() == 0)
-        self.label.raise_()
+        try:
+            self.label.setGeometry(self.view.viewport().rect())
+            self.label.setVisible(self.view.model().rowCount() == 0)
+            self.label.raise_()
+        except RuntimeError:   # the view is being destroyed: its model still emits rowsRemoved during teardown
+            pass
 
 
 def attach_empty_hint(view: QAbstractItemView, text: str) -> QLabel:
