@@ -50,8 +50,8 @@ def html_to_pdf(page_html: str, out: str | Path, timeout: int = 120) -> str:
 
 def _qt_pdf(page_html: str, out: Path) -> str:
     try:
-        from PyQt6.QtCore import QMarginsF
-        from PyQt6.QtGui import QPageLayout, QPageSize, QPdfWriter, QTextDocument
+        from PySide6.QtCore import QMarginsF
+        from PySide6.QtGui import QPageLayout, QPageSize, QPdfWriter, QTextDocument
     except ImportError as exc:     # pragma: no cover - the app always has Qt
         raise RuntimeError("No browser or Qt available to print the PDF") from exc
     w = QPdfWriter(str(out))

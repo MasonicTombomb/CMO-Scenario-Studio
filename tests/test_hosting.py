@@ -115,8 +115,8 @@ def test_squadron_spreads_over_shelters(database, lua_dll):
 # ------------------------------------------------------------------ Add to selected base
 @pytest.fixture
 def window(tmp_path, monkeypatch):
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow
@@ -135,7 +135,7 @@ def test_add_to_base_offers_the_sites_hangars(window, database, monkeypatch):
     w, app = window
     if w.dbm.db is None:
         pytest.skip("no database open")
-    from PyQt6.QtWidgets import QInputDialog
+    from PySide6.QtWidgets import QInputDialog
     p, runway = _lossiemouth_with_typhoons_on("Runway 05/23", n=0)
     w.doc.load(p)
     entry = w.dbm.db.get("Aircraft", TYPHOON)

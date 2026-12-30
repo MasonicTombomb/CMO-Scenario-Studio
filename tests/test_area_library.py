@@ -114,8 +114,8 @@ def test_dry_run_builds_library_areas(lib, lua_dll):
 # ------------------------------------------------------------------ dialogs
 @pytest.fixture
 def window(tmp_path, sample, monkeypatch):
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow
@@ -177,7 +177,7 @@ def test_browser_without_mission_and_preselect(window):
 
 def test_library_editor_and_save_zone(window, monkeypatch):
     w, app, tmp = window
-    from PyQt6.QtWidgets import QInputDialog
+    from PySide6.QtWidgets import QInputDialog
 
     from cmo_studio.ui.areas_library_ui import AreaLibraryDialog, guess_region, save_zone_to_library
     dlg = AreaLibraryDialog(w.ctx, w)

@@ -4,7 +4,7 @@ import os
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
+QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
 from cmo_studio.model.project import Event, Script  # noqa: E402
 
@@ -16,7 +16,7 @@ def app():
 
 @pytest.fixture
 def window(app, tmp_path):
-    from PyQt6.QtCore import QSettings
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow
@@ -57,7 +57,7 @@ def test_count_badges(window):
 
 
 def test_issue_badge(window):
-    from PyQt6.QtGui import QColor
+    from PySide6.QtGui import QColor
     w = window
     i = w.tabs.indexOf(w.export_page)
     bar = w.tabs.tabBar()

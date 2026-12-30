@@ -5,9 +5,9 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF, QStandardItem, QStandardItemModel
-from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QHeaderView,
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF, QStandardItem, QStandardItemModel
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QHeaderView,
                              QPushButton, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from ..model.formations import BASES, DOMAINS, NM_PER, PRESETS_LIST, effective_params, offsets, preset
@@ -153,7 +153,7 @@ class FormationPreview(QWidget):
 class TemplateParams(QWidget):
     """Editor for the preset's base-generator parameters. Emits paramsChanged(dict of overrides)."""
 
-    paramsChanged = pyqtSignal(dict)
+    paramsChanged = Signal(dict)
 
     def __init__(self, parent=None):
         super().__init__(parent)

@@ -8,20 +8,20 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import Optional
 
-from PyQt6.QtCore import QObject, QUrl, pyqtSignal
-from PyQt6.QtGui import QPixmap
-from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
+from PySide6.QtCore import QObject, QUrl, Signal
+from PySide6.QtGui import QPixmap
+from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 
 from ... import __version__
 
-USER_AGENT = f"CMO-Scenario-Studio/{__version__} (desktop scenario editor; PyQt6)"
+USER_AGENT = f"CMO-Scenario-Studio/{__version__} (desktop scenario editor; PySide6)"
 MAX_PARALLEL = 6
 MEMORY_TILES = 600
 RETRY_SECONDS = 60
 
 
 class TileCache(QObject):
-    tileReady = pyqtSignal()
+    tileReady = Signal()
 
     def __init__(self, cache_root: Path, parent=None):
         super().__init__(parent)

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from PyQt6.QtCore import QDateTime, Qt, QTimeZone
-from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDateTimeEdit, QFormLayout, QLabel, QLineEdit, QListWidget,
+from PySide6.QtCore import QDateTime, Qt, QTimeZone
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDateTimeEdit, QFormLayout, QLabel, QLineEdit, QListWidget,
                              QListWidgetItem, QRadioButton, QSpinBox, QVBoxLayout, QWizard, QWizardPage)
 
 from ..model.area_library import default_library as default_areas
@@ -150,7 +150,7 @@ class ScenarioWizard(QWizard):
             self.areas.addItem(it)
 
     def spec(self) -> WizardSpec:
-        start = self.start.dateTime().toUTC().toPyDateTime().replace(tzinfo=None)
+        start = self.start.dateTime().toUTC().toPython().replace(tzinfo=None)
         return WizardSpec(
             title=self.title.text(), setting=self.setting.text(), db_file=self.dbfile.currentText(), start=start,
             duration_hours=self.hours.value(), preset=self.preset.currentData(), side_a=self.side_a.text(),

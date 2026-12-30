@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QColor
-from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QHeaderView, QInputDialog, QLineEdit,
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QColor
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QHeaderView, QInputDialog, QLineEdit,
                              QMessageBox, QPushButton, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout,
                              QWidget)
 
@@ -238,7 +238,7 @@ class UnitsPage(Page):
             self.refresh_table()
 
     def _context_menu(self, pos):
-        from PyQt6.QtWidgets import QMenu
+        from PySide6.QtWidgets import QMenu
         ids = self._selected_ids()
         if not ids:
             return

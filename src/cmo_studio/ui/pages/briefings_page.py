@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import re
 
-from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtWidgets import (QCheckBox, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMenu, QPushButton,
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtWidgets import (QCheckBox, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMenu, QPushButton,
                              QSplitter, QTextBrowser, QToolButton, QVBoxLayout, QWidget)
 
 from ...export import html as H

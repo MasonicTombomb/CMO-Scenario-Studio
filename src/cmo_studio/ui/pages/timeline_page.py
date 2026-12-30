@@ -5,9 +5,9 @@ from __future__ import annotations
 import html
 from typing import Optional
 
-from PyQt6.QtCore import QPointF, QRectF, QSize, Qt, pyqtSignal
-from PyQt6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
-from PyQt6.QtWidgets import (QCheckBox, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QSplitter,
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
+from PySide6.QtWidgets import (QCheckBox, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QSplitter,
                              QTextBrowser, QToolTip, QVBoxLayout, QWidget)
 
 from ...model.timeline import BAND, CONDITION, POINT, REPEAT, Row, Timeline, build_timeline, fmt_time, rel
@@ -26,8 +26,8 @@ CLASH_COL = QColor("#e5484d")
 
 
 class TimelineCanvas(QWidget):
-    rowSelected = pyqtSignal(object)        # Row or None
-    rowActivated = pyqtSignal(object)       # Row (double-click)
+    rowSelected = Signal(object)        # Row or None
+    rowActivated = Signal(object)       # Row (double-click)
 
     def __init__(self, parent=None):
         super().__init__(parent)

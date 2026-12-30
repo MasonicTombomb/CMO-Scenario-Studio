@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QGridLayout, QGroupBox, QHBoxLayout,
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QGridLayout, QGroupBox, QHBoxLayout,
                              QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QSpinBox,
                              QVBoxLayout, QWidget)
 
@@ -14,9 +14,9 @@ from .widgets import IdCombo, hint_label
 
 class InterceptForm(QWidget):
     """Edits ``mission.intercept``. Emits :attr:`edited` (attribute, value) and lets the page store it."""
-    edited = pyqtSignal(str, object)
-    presetChosen = pyqtSignal(str)
-    baseTicked = pyqtSignal(str, bool, bool)        # base, on call, move its aircraft from other missions
+    edited = Signal(str, object)
+    presetChosen = Signal(str)
+    baseTicked = Signal(str, bool, bool)        # base, on call, move its aircraft from other missions
 
     def __init__(self, parent=None):
         super().__init__(parent)

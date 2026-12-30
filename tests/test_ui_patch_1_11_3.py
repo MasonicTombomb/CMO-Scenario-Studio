@@ -9,7 +9,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from cmo_studio.model.project import FORMAT_VERSION, Project  # noqa: E402
 
-QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
+QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
 
 @pytest.fixture(scope="module")
@@ -19,7 +19,7 @@ def app():
 
 @pytest.fixture
 def window(app, tmp_path):
-    from PyQt6.QtCore import QSettings
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow
@@ -156,8 +156,8 @@ def test_db_match_is_silent(window, monkeypatch):
 # ---------------------------------------------------------------- UI-1
 @pytest.mark.parametrize("key,start,limit", [("Key_Plus", None, "max"), ("Key_Minus", 1, "min")])
 def test_keyboard_zoom_at_limits(window, key, start, limit):
-    from PyQt6.QtCore import QEvent, Qt
-    from PyQt6.QtGui import QKeyEvent
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QKeyEvent
 
     m = window.map_page.map
     m.zoom = m.tiles.max_zoom if limit == "max" else 1
@@ -171,8 +171,8 @@ def test_keyboard_zoom_at_limits(window, key, start, limit):
 
 
 def test_keyboard_zoom_keeps_centre_and_emits(window):
-    from PyQt6.QtCore import QEvent, Qt
-    from PyQt6.QtGui import QKeyEvent
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QKeyEvent
 
     m = window.map_page.map
     m.zoom = 5

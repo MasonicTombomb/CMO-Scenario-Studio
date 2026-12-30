@@ -20,9 +20,9 @@ def main(argv: list[str] | None = None) -> int:
         _attach_console()
         return _headless(args)
 
-    from PyQt6.QtCore import Qt
-    from PyQt6.QtGui import QIcon
-    from PyQt6.QtWidgets import QApplication
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QIcon
+    from PySide6.QtWidgets import QApplication
 
     from . import APP_NAME, ORG_NAME
     from .settings import AppSettings
@@ -78,7 +78,7 @@ def _attach_console() -> None:
 
 
 def _install_error_handler(log_dir) -> None:
-    """Log unhandled exceptions and show them, instead of PyQt6's default of aborting the app."""
+    """Log unhandled exceptions and show them, instead of PySide6's default of aborting the app."""
     import datetime
     import traceback
 
@@ -94,7 +94,7 @@ def _install_error_handler(log_dir) -> None:
         if sys.stderr is not None:
             sys.stderr.write(text)
         try:
-            from PyQt6.QtWidgets import QApplication, QMessageBox
+            from PySide6.QtWidgets import QApplication, QMessageBox
             if QApplication.instance() is not None:
                 box = QMessageBox(QMessageBox.Icon.Critical, "Unexpected error",
                                   f"{etype.__name__}: {value}\n\nThe studio is still running; save your work. "

@@ -8,7 +8,7 @@ import string
 from pathlib import Path
 from typing import Optional
 
-from PyQt6.QtCore import QSettings, QStandardPaths
+from PySide6.QtCore import QSettings, QStandardPaths
 
 from . import APP_NAME, ORG_NAME
 

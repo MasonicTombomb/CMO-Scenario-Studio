@@ -11,9 +11,9 @@ import math
 from enum import Enum
 from typing import Optional
 
-from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import (QBrush, QColor, QCursor, QFont, QPainter, QPainterPath, QPen, QPixmap, QPolygonF)
-from PyQt6.QtWidgets import QWidget
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtGui import (QBrush, QColor, QCursor, QFont, QPainter, QPainterPath, QPen, QPixmap, QPolygonF)
+from PySide6.QtWidgets import QWidget
 
 from ...geo import TILE, bearing_deg, distance_km, from_world, to_world, world_size
 from ...model.project import Project
@@ -34,23 +34,23 @@ HIT_PX = 11
 
 
 class MapWidget(QWidget):
-    objectClicked = pyqtSignal(str)                    # unit / rp / zone id ('' = nothing)
-    objectMoved = pyqtSignal(str, float, float)        # id, lat, lon (unit or rp)
-    zonePointMoved = pyqtSignal(str, int, float, float)
-    placeRequested = pyqtSignal(float, float)
-    rpRequested = pyqtSignal(float, float)
-    zoneFinished = pyqtSignal(list)                    # [[lat, lon], ...]
-    courseFinished = pyqtSignal(str, list)             # unit id, new waypoints [[lat, lon], ...]
-    waypointMoved = pyqtSignal(str, int, float, float)  # unit id, waypoint index, lat, lon
-    waypointClicked = pyqtSignal(str, int)              # unit id, waypoint index
-    multiChanged = pyqtSignal(list)                     # unit ids selected together (Ctrl-click / Shift-drag)
-    groupMoved = pyqtSignal(list, float, float)         # unit ids, change in latitude, change in longitude
-    multiDeleteRequested = pyqtSignal(list)
-    contextRequested = pyqtSignal(float, float, str, object)   # lat, lon, hit id, global QPoint
-    cursorMoved = pyqtSignal(float, float)
-    deleteRequested = pyqtSignal(str)
-    message = pyqtSignal(str)
-    viewChanged = pyqtSignal()
+    objectClicked = Signal(str)                    # unit / rp / zone id ('' = nothing)
+    objectMoved = Signal(str, float, float)        # id, lat, lon (unit or rp)
+    zonePointMoved = Signal(str, int, float, float)
+    placeRequested = Signal(float, float)
+    rpRequested = Signal(float, float)
+    zoneFinished = Signal(list)                    # [[lat, lon], ...]
+    courseFinished = Signal(str, list)             # unit id, new waypoints [[lat, lon], ...]
+    waypointMoved = Signal(str, int, float, float)  # unit id, waypoint index, lat, lon
+    waypointClicked = Signal(str, int)              # unit id, waypoint index
+    multiChanged = Signal(list)                     # unit ids selected together (Ctrl-click / Shift-drag)
+    groupMoved = Signal(list, float, float)         # unit ids, change in latitude, change in longitude
+    multiDeleteRequested = Signal(list)
+    contextRequested = Signal(float, float, str, object)   # lat, lon, hit id, global QPoint
+    cursorMoved = Signal(float, float)
+    deleteRequested = Signal(str)
+    message = Signal(str)
+    viewChanged = Signal()
 
     def __init__(self, tiles: TileCache, parent=None):
         super().__init__(parent)

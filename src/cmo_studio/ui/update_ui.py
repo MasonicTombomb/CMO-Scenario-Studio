@@ -6,9 +6,9 @@ import threading
 from pathlib import Path
 from typing import Optional
 
-from PyQt6.QtCore import QObject, Qt, QUrl, pyqtSignal
-from PyQt6.QtGui import QDesktopServices
-from PyQt6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QLabel, QMessageBox, QProgressDialog,
+from PySide6.QtCore import QObject, Qt, QUrl, Signal
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QLabel, QMessageBox, QProgressDialog,
                              QPushButton, QTextBrowser, QVBoxLayout)
 
 from .. import APP_NAME, __version__
@@ -18,8 +18,8 @@ from ..updater import ReleaseInfo, UpdateError
 
 class _Worker(QObject):
     """Runs a function on a thread and reports back on the GUI thread."""
-    done = pyqtSignal(object, object)          # result, error
-    progress = pyqtSignal(int, int)
+    done = Signal(object, object)          # result, error
+    progress = Signal(int, int)
 
     def run(self, fn, *args):
         def target():

@@ -116,8 +116,8 @@ def test_route_library_round_trip(tmp_path):
 # ------------------------------------------------------------------ UI
 @pytest.fixture
 def window(tmp_path, monkeypatch):
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow
@@ -135,7 +135,7 @@ def window(tmp_path, monkeypatch):
 
 def test_course_window_time_it_library_and_copy(window, monkeypatch):
     w, app, tmp = window
-    from PyQt6.QtWidgets import QInputDialog
+    from PySide6.QtWidgets import QInputDialog
 
     import cmo_studio.ui.course_dialog as cd
     p = new_project("UI", "DB3K_519.db3")

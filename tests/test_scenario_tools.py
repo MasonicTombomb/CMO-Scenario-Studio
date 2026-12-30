@@ -30,8 +30,8 @@ def two_sided():
 
 @pytest.fixture
 def window(tmp_path, monkeypatch):
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow
@@ -51,8 +51,8 @@ def window(tmp_path, monkeypatch):
 # ------------------------------------------------------------------ several units on the map
 def test_select_move_and_delete_several_units(window, monkeypatch):
     w, app, _ = window
-    from PyQt6.QtCore import QPointF, Qt
-    from PyQt6.QtWidgets import QMenu, QMessageBox
+    from PySide6.QtCore import QPointF, Qt
+    from PySide6.QtWidgets import QMenu, QMessageBox
     p, ships, enemy, jet = two_sided()
     w.doc.load(p)
     mp = w.map_page
@@ -170,7 +170,7 @@ def test_recipe_details():
 
 def test_recipe_dialog(window, monkeypatch):
     w, app, _ = window
-    from PyQt6.QtWidgets import QMessageBox
+    from PySide6.QtWidgets import QMessageBox
 
     from cmo_studio.ui.recipe_dialog import RecipeDialog
     told = []
@@ -180,11 +180,11 @@ def test_recipe_dialog(window, monkeypatch):
     dlg = RecipeDialog(w.ctx, "area_entered", w)
     assert dlg.current.id == "area_entered" and set(dlg.inputs) >= {"zone", "target", "side", "text"}
     dlg._create()                                    # area not chosen: asks, creates nothing
-    assert dlg.event is None and "Area" in told[0]
+    assert dlg.created_event is None and "Area" in told[0]
     dlg.set_value("zone", p.zones[0].id)
     dlg._create()
-    assert dlg.event is not None and dlg.event in w.doc.project.events
-    assert dlg.event.triggers[0].params["Area"] == p.zones[0].id
+    assert dlg.created_event is not None and dlg.created_event in w.doc.project.events
+    assert dlg.created_event.triggers[0].params["Area"] == p.zones[0].id
 
 
 # ------------------------------------------------------------------ flight schedule and briefing pack
@@ -228,8 +228,8 @@ def test_operation_order_content():
 def test_briefing_pack_pdf(tmp_path):
     from cmo_studio.export.pdf import find_browser, html_to_pdf
     from cmo_studio.model.briefing_pack import opord_html
-    pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtWidgets import QApplication
+    pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication([])  # noqa: F841 - the Qt fallback needs one
     p, *_ = two_sided()
     out = tmp_path / "pack.pdf"
@@ -251,7 +251,7 @@ def test_briefing_pack_window(window, monkeypatch):
     o = w.doc.project.sides[0].orders
     assert o.mlcoa.startswith("Red probes") and o.operation == "OPERATION TEST"
     assert "Red probes our air defences" in dlg.html()
-    from PyQt6.QtWidgets import QMessageBox
+    from PySide6.QtWidgets import QMessageBox
     monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes))
     dlg.to_cmo()
     assert "<h1>2. Mission</h1>" in w.doc.project.sides[0].briefing_html
@@ -300,7 +300,7 @@ def test_wizard_without_a_database_and_elsewhere():
 
 def test_wizard_window(window, monkeypatch):
     w, app, _ = window
-    from PyQt6.QtWidgets import QMessageBox
+    from PySide6.QtWidgets import QMessageBox
 
     from cmo_studio.ui.scenario_wizard import ScenarioWizard
     monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a, **k: None))

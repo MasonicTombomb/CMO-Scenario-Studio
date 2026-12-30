@@ -5,8 +5,8 @@ from __future__ import annotations
 import copy
 from typing import Any, Optional
 
-from PyQt6.QtCore import QDateTime, Qt, QTimeZone, pyqtSignal
-from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDateTimeEdit, QFormLayout, QGroupBox, QHBoxLayout, QLabel,
+from PySide6.QtCore import QDateTime, Qt, QTimeZone, Signal
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDateTimeEdit, QFormLayout, QGroupBox, QHBoxLayout, QLabel,
                              QLineEdit, QListWidget, QListWidgetItem, QMenu, QPushButton, QSpinBox, QSplitter,
                              QTabWidget, QVBoxLayout, QWidget)
 
@@ -23,7 +23,7 @@ TARGET_TYPES = ["", "Aircraft", "Ship", "Submarine", "Facility"]
 class ParamForm(QWidget):
     """Builds a form for a [(name, kind)] spec and edits a params dict."""
 
-    paramsChanged = pyqtSignal(dict)
+    paramsChanged = Signal(dict)
 
     def __init__(self, page: Page, parent=None):
         super().__init__(parent)
@@ -389,8 +389,8 @@ class EventsPage(Page):
     def _from_recipe(self, rid: str):
         from ..recipe_dialog import RecipeDialog
         dlg = RecipeDialog(self.ctx, rid, self)
-        if dlg.exec() and dlg.event is not None:
-            self.eid = dlg.event.id
+        if dlg.exec() and dlg.created_event is not None:
+            self.eid = dlg.created_event.id
             self.sel = ("", -1)
             self.refresh()
 

@@ -86,8 +86,8 @@ def test_search_finds_everything(sample):
 # ------------------------------------------------------------------ UI
 @pytest.fixture
 def window(tmp_path, sample):
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow

@@ -7,9 +7,9 @@ import copy
 from pathlib import Path
 from typing import Optional
 
-from PyQt6.QtCore import QItemSelectionModel, Qt, QTimer, QUrl
-from PyQt6.QtGui import QColor, QDesktopServices
-from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
+from PySide6.QtCore import QItemSelectionModel, Qt, QTimer, QUrl
+from PySide6.QtGui import QColor, QDesktopServices
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
                              QFormLayout, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit, QMessageBox,
                              QPlainTextEdit, QPushButton, QSplitter, QTableWidget, QTableWidgetItem, QTreeWidget,
                              QTreeWidgetItem, QVBoxLayout, QWidget)

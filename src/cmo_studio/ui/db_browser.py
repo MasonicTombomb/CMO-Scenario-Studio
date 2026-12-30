@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-from PyQt6.QtCore import QObject, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QPixmap
-from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QHeaderView, QLabel,
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
+from PySide6.QtGui import QPixmap
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QHeaderView, QLabel,
                              QLineEdit, QListWidget, QListWidgetItem, QPushButton, QSplitter, QTableWidget,
                              QTableWidgetItem, QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
 
@@ -21,7 +21,7 @@ TYPE_LABELS = {"GroundUnit": "Ground unit"}
 class DBManager(QObject):
     """Owns the open database; everyone else listens to ``changed``."""
 
-    changed = pyqtSignal()
+    changed = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -55,11 +55,11 @@ class _NumItem(QTableWidgetItem):
 
 
 class DBBrowser(QWidget):
-    placeRequested = pyqtSignal(object)         # DBEntry
-    applyRequested = pyqtSignal(object)         # DBEntry -> selected unit
-    loadoutRequested = pyqtSignal(int, int)     # aircraft dbid, loadout id
-    addToBaseRequested = pyqtSignal(object)     # DBEntry (aircraft) -> selected base
-    loadoutViewRequested = pyqtSignal(int, int)  # aircraft dbid, loadout id (0 = none)
+    placeRequested = Signal(object)         # DBEntry
+    applyRequested = Signal(object)         # DBEntry -> selected unit
+    loadoutRequested = Signal(int, int)     # aircraft dbid, loadout id
+    addToBaseRequested = Signal(object)     # DBEntry (aircraft) -> selected base
+    loadoutViewRequested = Signal(int, int)  # aircraft dbid, loadout id (0 = none)
 
     def __init__(self, manager: DBManager, year_fn=lambda: 2030, parent=None):
         super().__init__(parent)

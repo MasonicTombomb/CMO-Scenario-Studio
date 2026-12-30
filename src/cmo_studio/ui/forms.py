@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Optional
 
-from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout,
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout,
                              QHeaderView, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox,
                              QPlainTextEdit, QPushButton, QScrollArea, QSpinBox, QTableWidget, QTableWidgetItem,
                              QVBoxLayout, QWidget)
@@ -39,10 +39,10 @@ class _Scroll(Page):
 
 # =============================================================================== unit
 class UnitForm(_Scroll):
-    showInBrowser = pyqtSignal(str, int)     # type, dbid
-    centerRequested = pyqtSignal(float, float)
-    deleted = pyqtSignal()
-    loadoutViewRequested = pyqtSignal(int, int)   # aircraft dbid, loadout id
+    showInBrowser = Signal(str, int)     # type, dbid
+    centerRequested = Signal(float, float)
+    deleted = Signal()
+    loadoutViewRequested = Signal(int, int)   # aircraft dbid, loadout id
 
     def __init__(self, ctx: AppContext, parent=None):
         super().__init__(ctx, parent)
@@ -394,7 +394,7 @@ class UnitForm(_Scroll):
 
 # =============================================================================== reference point
 class RPForm(_Scroll):
-    centerRequested = pyqtSignal(float, float)
+    centerRequested = Signal(float, float)
 
     def __init__(self, ctx: AppContext, parent=None):
         super().__init__(ctx, parent)
@@ -473,7 +473,7 @@ class RPForm(_Scroll):
 class ZoneForm(_Scroll):
     _ZONE_TIPS = {"Add corner": "Add a corner after the selected one", "Remove corner": "Remove the selected corner",
                   "Reverse": "Reverse the order of the corners", "Show": "Centre the map on this area"}
-    centerRequested = pyqtSignal(float, float)
+    centerRequested = Signal(float, float)
 
     def __init__(self, ctx: AppContext, parent=None):
         super().__init__(ctx, parent)

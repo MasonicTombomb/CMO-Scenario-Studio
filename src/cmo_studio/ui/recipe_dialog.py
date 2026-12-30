@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Optional
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QLabel, QLineEdit,
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QLabel, QLineEdit,
                              QListWidget, QListWidgetItem, QMessageBox, QPlainTextEdit, QSpinBox, QSplitter,
                              QVBoxLayout, QWidget)
 
@@ -19,7 +19,7 @@ class RecipeDialog(QDialog):
     def __init__(self, ctx, recipe_id: str = "", parent=None):
         super().__init__(parent)
         self.ctx = ctx
-        self.event: Optional[Event] = None
+        self.created_event: Optional[Event] = None   # not "event": that would shadow QDialog.event()
         self.inputs: dict[str, QWidget] = {}
         self.setWindowTitle("New event from a recipe")
         self.resize(900, 560)
@@ -160,7 +160,7 @@ class RecipeDialog(QDialog):
         with self.ctx.doc.modify(f"New event: {r.name}", "events"):
             e = r.build(self.ctx.project, v)
             self.ctx.project.events.append(e)
-        self.event = e
+        self.created_event = e
         if r.then:
             self.ctx.status(r.then)
         self.accept()

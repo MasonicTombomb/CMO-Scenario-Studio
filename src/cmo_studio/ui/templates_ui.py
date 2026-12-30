@@ -8,9 +8,9 @@ import re
 from pathlib import Path
 from typing import Optional
 
-from PyQt6.QtCore import QPointF, QRectF, Qt, QUrl
-from PyQt6.QtGui import QBrush, QColor, QDesktopServices, QFont, QPainter, QPen, QPolygonF
-from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
+from PySide6.QtCore import QPointF, QRectF, Qt, QUrl
+from PySide6.QtGui import QBrush, QColor, QDesktopServices, QFont, QPainter, QPen, QPolygonF
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
                              QFileDialog, QFormLayout, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit,
                              QMessageBox, QPlainTextEdit, QPushButton, QSplitter, QTableWidget, QTableWidgetItem,
                              QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)

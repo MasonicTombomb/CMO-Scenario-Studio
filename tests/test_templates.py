@@ -132,8 +132,8 @@ def test_dry_run_builds_sites(lib, lua_dll):
 # ------------------------------------------------------------------ dialogs
 @pytest.fixture
 def window(tmp_path, sample, monkeypatch):
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow
@@ -171,7 +171,7 @@ def test_placer_dialog_places_and_undoes(window):
 
 def test_library_editor_and_save_as_template(window, monkeypatch):
     w, app, tmp = window
-    from PyQt6.QtWidgets import QInputDialog
+    from PySide6.QtWidgets import QInputDialog
 
     from cmo_studio.ui.templates_ui import TemplateLibraryDialog, save_units_as_template
     dlg = TemplateLibraryDialog(w.ctx, w)

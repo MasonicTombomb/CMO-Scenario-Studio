@@ -8,9 +8,9 @@ from __future__ import annotations
 import copy
 from typing import Optional
 
-from PyQt6.QtCore import QPointF, QRectF, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
-from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
+from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
+from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
                              QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit, QListWidget,
                              QListWidgetItem, QMenu, QMessageBox, QPushButton, QSpinBox, QSplitter, QTableWidget,
                              QTableWidgetItem, QToolTip, QVBoxLayout, QWidget)
@@ -36,7 +36,7 @@ def _onoff(v: Optional[bool]) -> str:
 # ====================================================================== profile chart
 class ProfileChart(QWidget):
     """Altitude (aircraft) and speed along the route, with radar / jammer / weapons strips underneath."""
-    legClicked = pyqtSignal(int)            # index into plan.legs
+    legClicked = Signal(int)            # index into plan.legs
 
     STRIP_H = 13
 

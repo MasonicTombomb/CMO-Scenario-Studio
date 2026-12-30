@@ -180,8 +180,8 @@ def test_uk_area_set():
 # ------------------------------------------------------------------ placer dialog
 @pytest.fixture
 def window(tmp_path, sample, monkeypatch):
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow
@@ -295,7 +295,7 @@ def test_templates_without_a_site_go_in_a_row_without_overlapping(lib):
 
 
 def _tick(dlg, tid):
-    from PyQt6.QtCore import Qt
+    from PySide6.QtCore import Qt
     for i in range(dlg.tree.topLevelItemCount()):
         head = dlg.tree.topLevelItem(i)
         for k in range(head.childCount()):
@@ -308,7 +308,7 @@ def _tick(dlg, tid):
 
 def test_placer_ticks_several_templates(window):
     w, app, _ = window
-    from PyQt6.QtCore import Qt
+    from PySide6.QtCore import Qt
 
     from cmo_studio.ui.templates_ui import TemplatePlacerDialog
     lib_ = default_library()
@@ -341,7 +341,7 @@ def test_placer_ticks_several_templates(window):
 
 def test_placer_category_tick_and_untick(window):
     w, app, _ = window
-    from PyQt6.QtCore import Qt
+    from PySide6.QtCore import Qt
 
     from cmo_studio.ui.templates_ui import TemplatePlacerDialog
     dlg = TemplatePlacerDialog(w.ctx, 58.5, 23.5, w)

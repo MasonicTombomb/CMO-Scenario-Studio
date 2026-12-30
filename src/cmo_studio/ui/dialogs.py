@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor
-from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout,
+from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtGui import QColor
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout,
                              QLabel, QLineEdit, QPushButton, QSpinBox, QTextBrowser, QTreeWidget, QTreeWidgetItem,
                              QVBoxLayout, QWidget)
 
@@ -185,8 +185,8 @@ class AboutDialog(QDialog):
 class IssuesPanel(QWidget):
     """Validation results; double-click jumps to the object."""
 
-    jumpTo = pyqtSignal(str, str)    # area, object id
-    summary = pyqtSignal(int, int)   # errors, warnings after each check
+    jumpTo = Signal(str, str)    # area, object id
+    summary = Signal(int, int)   # errors, warnings after each check
 
     def __init__(self, ctx, parent=None):
         super().__init__(parent)

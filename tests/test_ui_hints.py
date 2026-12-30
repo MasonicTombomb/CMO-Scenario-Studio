@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import QApplication, QListWidget, QPushButton
+from PySide6.QtWidgets import QApplication, QListWidget, QPushButton
 
 from cmo_studio.ui.hints import attach_empty_hint, explain_disabled
 
@@ -36,8 +36,8 @@ def test_main_window_closes_and_process_exits_cleanly(tmp_path):
     import subprocess
     import sys
     code = (
-        "from PyQt6.QtCore import QSettings\n"
-        "from PyQt6.QtWidgets import QApplication\n"
+        "from PySide6.QtCore import QSettings\n"
+        "from PySide6.QtWidgets import QApplication\n"
         "from cmo_studio.settings import AppSettings\n"
         "from cmo_studio.ui.main_window import MainWindow\n"
         "import sys\n"

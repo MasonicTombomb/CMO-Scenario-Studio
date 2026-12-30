@@ -5,10 +5,10 @@ from __future__ import annotations
 import re
 from typing import Any, Callable, Iterable, Optional
 
-from PyQt6.QtCore import QRect, QRegularExpression, QSize, Qt, pyqtSignal
-from PyQt6.QtGui import (QColor, QFont, QFontDatabase, QPainter, QSyntaxHighlighter, QTextCharFormat,
+from PySide6.QtCore import QRect, QRegularExpression, QSize, Qt, Signal
+from PySide6.QtGui import (QColor, QFont, QFontDatabase, QPainter, QSyntaxHighlighter, QTextCharFormat,
                          QTextCursor, QTextFormat)
-from PyQt6.QtWidgets import (QAbstractItemView, QColorDialog, QComboBox, QDialog, QDialogButtonBox,
+from PySide6.QtWidgets import (QAbstractItemView, QColorDialog, QComboBox, QDialog, QDialogButtonBox,
                              QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget, QListWidgetItem,
                              QPlainTextEdit, QPushButton, QTableWidget, QTableWidgetItem, QTextEdit, QToolButton,
                              QVBoxLayout, QWidget)
@@ -236,7 +236,7 @@ class CodeEditor(QPlainTextEdit):
 class CoordEdit(QLineEdit):
     """'lat, lon' in decimal or DMS. Emits coordsEdited(lat, lon) on a valid edit."""
 
-    coordsEdited = pyqtSignal(float, float)
+    coordsEdited = Signal(float, float)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -257,7 +257,7 @@ class CoordEdit(QLineEdit):
 
 
 class ColorButton(QToolButton):
-    colorChanged = pyqtSignal(str)
+    colorChanged = Signal(str)
 
     def __init__(self, color: str = "#4a90d9", parent=None):
         super().__init__(parent)
@@ -352,7 +352,7 @@ class PickerDialog(QDialog):
 class IdListEditor(QWidget):
     """A list of object ids with Add.../Remove buttons. Emits idsChanged(list)."""
 
-    idsChanged = pyqtSignal(list)
+    idsChanged = Signal(list)
 
     def __init__(self, title: str, parent=None, empty_text: str = ""):
         super().__init__(parent)
@@ -436,7 +436,7 @@ def scalar_text(v: Any) -> str:
 class KeyValueTable(QWidget):
     """Edit a flat dict. Values typed true/false/numbers become those types. Emits dataChanged(dict)."""
 
-    dataChanged = pyqtSignal(dict)
+    dataChanged = Signal(dict)
 
     def __init__(self, key_label: str = "Key", value_label: str = "Value", parent=None, typed: bool = True,
                  empty_text: str = ""):

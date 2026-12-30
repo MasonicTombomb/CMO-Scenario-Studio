@@ -27,8 +27,8 @@ def test_weapon_details_and_uses(database):
 
 
 def test_viewer_navigation(database, cmo_dir, tmp_path, sample):
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow

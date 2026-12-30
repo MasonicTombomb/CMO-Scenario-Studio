@@ -110,8 +110,8 @@ def test_trimingham_is_on_land_where_cmo_puts_it():
 
 
 def test_repair_from_the_menu_is_one_undo(database, tmp_path, monkeypatch):
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow

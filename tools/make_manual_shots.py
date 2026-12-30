@@ -24,9 +24,9 @@ os.environ.setdefault("QT_QPA_FONTDIR", r"C:\Windows\Fonts")
 os.environ["QT_SCALE_FACTOR"] = "1.5"
 os.environ["CMO_STUDIO_NO_UPDATE_CHECK"] = "1"
 
-from PyQt6.QtCore import QPoint, QPointF, QRect, QRectF, QSettings, Qt  # noqa: E402
-from PyQt6.QtGui import QColor, QFont, QPainter, QPen, QPixmap  # noqa: E402
-from PyQt6.QtWidgets import (QAbstractButton, QApplication, QComboBox, QGroupBox, QLabel, QLineEdit,  # noqa: E402
+from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, QSettings, Qt  # noqa: E402
+from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap  # noqa: E402
+from PySide6.QtWidgets import (QAbstractButton, QApplication, QComboBox, QGroupBox, QLabel, QLineEdit,  # noqa: E402
                              QTabBar, QTableWidget, QTabWidget, QToolBar, QWidget)
 
 from cmo_studio.settings import AppSettings, detect_cmo_dir  # noqa: E402
@@ -115,7 +115,7 @@ def rect_of(root: QWidget, t: Target) -> Optional[QRect]:
             r = QRect(lab.mapTo(root, QPoint(0, 0)), lab.size())
             buddy = lab.buddy()
             if buddy is None and lab.parentWidget() is not None and lab.parentWidget().layout() is not None:
-                from PyQt6.QtWidgets import QFormLayout
+                from PySide6.QtWidgets import QFormLayout
                 lay = lab.parentWidget().layout()
                 if isinstance(lay, QFormLayout):
                     for i in range(lay.rowCount()):
@@ -469,7 +469,7 @@ def main():
     tp = TemplatePlacerDialog(w.ctx, 59.411, 24.832, w)
 
     def prep_tp():   # three UK bases ticked, Lossiemouth highlighted
-        from PyQt6.QtCore import Qt as _Qt
+        from PySide6.QtCore import Qt as _Qt
         tp.filter.setText("raf")
         lossie = None
         for i in range(tp.tree.topLevelItemCount()):

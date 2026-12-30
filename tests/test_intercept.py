@@ -323,8 +323,8 @@ def test_timeline_and_briefing():
 
 # ------------------------------------------------------------------ the editor
 def test_editor(tmp_path, monkeypatch):
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings, Qt
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings, Qt
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow
@@ -376,8 +376,8 @@ def test_editor(tmp_path, monkeypatch):
 
 def test_editor_keeps_each_base_on_its_own_mission(tmp_path, monkeypatch):
     """1.11.0: the base box kept the last mission's base and the button only added, so QRA South got all eight."""
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings, Qt
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings, Qt
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow

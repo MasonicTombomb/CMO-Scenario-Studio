@@ -4,10 +4,10 @@ import os
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
+QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from PyQt6.QtCore import QPoint, QPointF, QSettings, Qt  # noqa: E402
-from PyQt6.QtTest import QTest  # noqa: E402
+from PySide6.QtCore import QPoint, QPointF, QSettings, Qt  # noqa: E402
+from PySide6.QtTest import QTest  # noqa: E402
 
 
 @pytest.fixture
@@ -69,7 +69,7 @@ def test_place_rp(window):
 
 
 def _move_event(pos):
-    from PyQt6.QtGui import QMouseEvent
+    from PySide6.QtGui import QMouseEvent
     p = QPointF(pos)
     return QMouseEvent(QMouseEvent.Type.MouseMove, p, p, Qt.MouseButton.NoButton, Qt.MouseButton.LeftButton,
                        Qt.KeyboardModifier.NoModifier)

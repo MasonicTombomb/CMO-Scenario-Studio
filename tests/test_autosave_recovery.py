@@ -44,7 +44,7 @@ def test_remove_file_tolerates_missing(tmp_path):
     D.remove_file(None)
 
 
-QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
+QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
 
 @pytest.fixture(scope="module")
@@ -54,7 +54,7 @@ def app():
 
 @pytest.fixture
 def window(app, tmp_path):
-    from PyQt6.QtCore import QSettings
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow
@@ -198,7 +198,7 @@ def test_titled_window_keeps_untitled_crash_leftover(window, tmp_path, sample):
 
 
 def test_save_as_from_untitled_removes_its_own_autosave(window, tmp_path, monkeypatch):
-    from PyQt6.QtWidgets import QFileDialog
+    from PySide6.QtWidgets import QFileDialog
     with window.doc.modify("edit"):
         window.doc.project.meta.title = "Brand new"
     window._autosave()
@@ -213,7 +213,7 @@ def test_save_as_from_untitled_removes_its_own_autosave(window, tmp_path, monkey
 
 def test_confirm_discard_drops_autosave(window, tmp_path, sample, monkeypatch):
     """Discarding unsaved changes in the Save/Discard/Cancel box must not leave an autosave to 'recover'."""
-    from PyQt6.QtWidgets import QMessageBox
+    from PySide6.QtWidgets import QMessageBox
     f = tmp_path / "p.cmoproj"
     sample.save(f)
     window.open_project(str(f))
@@ -226,7 +226,7 @@ def test_confirm_discard_drops_autosave(window, tmp_path, sample, monkeypatch):
 
 
 def test_confirm_discard_drops_untitled_autosave(window, monkeypatch):
-    from PyQt6.QtWidgets import QMessageBox
+    from PySide6.QtWidgets import QMessageBox
     with window.doc.modify("edit"):
         pass
     window._autosave()

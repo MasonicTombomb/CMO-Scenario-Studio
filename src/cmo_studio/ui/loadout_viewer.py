@@ -9,9 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QGuiApplication, QPixmap
-from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLayout,
+from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QGuiApplication, QPixmap
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLayout,
                              QHeaderView, QLabel, QLineEdit, QListWidget, QListWidgetItem, QPushButton, QSplitter,
                              QTableWidget, QTableWidgetItem, QTabWidget, QTextBrowser, QToolButton, QVBoxLayout,
                              QWidget)
@@ -71,9 +71,9 @@ def _value_label(text: str) -> QLabel:
 
 class LoadoutViewer(QDialog):
     #: aircraft DBID, loadout id - "use this loadout for the selected aircraft"
-    loadoutChosen = pyqtSignal(int, int)
+    loadoutChosen = Signal(int, int)
     #: project unit id to select
-    unitActivated = pyqtSignal(str)
+    unitActivated = Signal(str)
 
     def __init__(self, ctx, parent=None):
         super().__init__(parent)

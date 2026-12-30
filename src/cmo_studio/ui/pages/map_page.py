@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Optional
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QAction, QActionGroup, QGuiApplication
-from PyQt6.QtWidgets import (QComboBox, QHBoxLayout, QInputDialog, QLabel, QMenu, QPushButton, QSlider, QSplitter,
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QAction, QActionGroup, QGuiApplication
+from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QInputDialog, QLabel, QMenu, QPushButton, QSlider, QSplitter,
                              QStackedWidget, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 from ...db.database import DBEntry
@@ -494,7 +494,7 @@ class MapPage(Page):
         self.map.update()
 
     def _delete_many(self, ids: list):
-        from PyQt6.QtWidgets import QMessageBox
+        from PySide6.QtWidgets import QMessageBox
         units = [self.project.unit(i) for i in ids if self.project.unit(i) is not None]
         if not units:
             return

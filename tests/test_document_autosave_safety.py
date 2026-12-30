@@ -9,7 +9,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from cmo_studio.model.project import FORMAT_VERSION, Project  # noqa: E402
 from cmo_studio.ui import document as D  # noqa: E402
 
-QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
+QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
 
 @pytest.fixture(scope="module")
@@ -18,7 +18,7 @@ def app():
 
 
 def _make_window(app, tmp_path, name):
-    from PyQt6.QtCore import QSettings
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow
@@ -102,7 +102,7 @@ def test_other_window_close_keeps_live_autosave(two_windows, tmp_path, sample):
 
 
 def test_other_window_discard_and_save_keep_autosave(two_windows, tmp_path, sample, monkeypatch):
-    from PyQt6.QtWidgets import QMessageBox
+    from PySide6.QtWidgets import QMessageBox
     a, b = two_windows
     f = tmp_path / "p.cmoproj"
     sample.save(f)
@@ -152,8 +152,8 @@ def test_recovered_autosave_removed_by_recovering_window(two_windows, tmp_path, 
 def test_recovered_untitled_autosave_is_removed_by_save_as(tmp_path, monkeypatch):
     """Recover an untitled crash leftover, then Save As: the leftover must go, or it is offered again next start."""
     import os
-    from PyQt6.QtCore import QSettings
-    from PyQt6.QtWidgets import QApplication, QFileDialog
+    from PySide6.QtCore import QSettings
+    from PySide6.QtWidgets import QApplication, QFileDialog
     from cmo_studio.model.project import Project
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui import document as D

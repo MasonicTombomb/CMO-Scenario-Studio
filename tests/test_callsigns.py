@@ -120,8 +120,8 @@ def test_user_file_overrides_default(tmp_path, lib):
 # ------------------------------------------------------------------ dialogs
 @pytest.fixture
 def window(tmp_path, sample, monkeypatch):
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow

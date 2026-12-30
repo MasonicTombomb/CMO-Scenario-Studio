@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Optional
 
-from PyQt6.QtCore import QObject, pyqtSignal
+from PySide6.QtCore import QObject, Signal
 
 from ..model.project import FORMAT_VERSION, PROJECT_SUFFIX, Project
 
@@ -100,13 +100,13 @@ MERGE_SECONDS = 1.5
 
 class ProjectDocument(QObject):
     #: (kind, source) - kind is a hint like 'units', 'zones', 'meta'; source is the editor that made the change
-    changed = pyqtSignal(str, object)
+    changed = Signal(str, object)
     #: the whole project was replaced (open, new, undo, redo)
-    reset = pyqtSignal()
+    reset = Signal()
     #: an object id was selected somewhere (map, list, issue); '' clears
-    selected = pyqtSignal(str, object)
-    dirtyChanged = pyqtSignal(bool)
-    pathChanged = pyqtSignal(str)
+    selected = Signal(str, object)
+    dirtyChanged = Signal(bool)
+    pathChanged = Signal(str)
 
     def __init__(self, project: Optional[Project] = None, parent=None):
         super().__init__(parent)

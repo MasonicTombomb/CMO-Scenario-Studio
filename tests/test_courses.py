@@ -133,8 +133,8 @@ def test_validation(database):
 # ------------------------------------------------------------------ UI
 @pytest.fixture
 def window(tmp_path, monkeypatch):
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow
@@ -152,7 +152,7 @@ def window(tmp_path, monkeypatch):
 
 def test_course_window(window, monkeypatch):
     w, app = window
-    from PyQt6.QtWidgets import QMessageBox
+    from PySide6.QtWidgets import QMessageBox
 
     from cmo_studio.ui.course_dialog import CourseDialog
     from cmo_studio.ui.map.map_widget import Tool

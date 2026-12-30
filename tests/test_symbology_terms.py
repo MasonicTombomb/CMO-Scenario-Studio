@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
+QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
 from cmo_studio import legal  # noqa: E402
 from cmo_studio.ui.map import symbols  # noqa: E402
@@ -19,7 +19,7 @@ def app():
 
 
 def _settings(tmp_path):
-    from PyQt6.QtCore import QSettings
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     s = AppSettings()

@@ -7,8 +7,8 @@ plane glyph. The full APP-6 icon set, echelon and modifier marks are not drawn.
 
 from __future__ import annotations
 
-from PyQt6.QtCore import QPointF, QRectF
-from PyQt6.QtGui import QPainterPath
+from PySide6.QtCore import QPointF, QRectF
+from PySide6.QtGui import QPainterPath
 
 # affiliation: F friendly, H hostile, N neutral, U unknown (the posture letters CMO uses)
 FILL = {"F": "#80e0ff", "H": "#ff8080", "N": "#aaffaa", "U": "#ffff80"}

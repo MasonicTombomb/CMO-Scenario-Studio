@@ -149,8 +149,8 @@ def test_install_mode_from_source():
 # ------------------------------------------------------------------ UI
 @pytest.fixture
 def window(tmp_path, sample, monkeypatch):
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow
@@ -171,10 +171,10 @@ def test_update_dialog_modes(window):
     from cmo_studio.ui.update_ui import UpdateDialog
     rel = release_from_json(SAMPLE)
     d = UpdateDialog(rel, "installed", window[0])
-    names = [b.text() for b in d.findChildren(__import__("PyQt6.QtWidgets", fromlist=["QPushButton"]).QPushButton)]
+    names = [b.text() for b in d.findChildren(__import__("PySide6.QtWidgets", fromlist=["QPushButton"]).QPushButton)]
     assert "Download and install" in names and "Skip this version" in names
     d2 = UpdateDialog(rel, "portable", window[0])
-    names2 = [b.text() for b in d2.findChildren(__import__("PyQt6.QtWidgets", fromlist=["QPushButton"]).QPushButton)]
+    names2 = [b.text() for b in d2.findChildren(__import__("PySide6.QtWidgets", fromlist=["QPushButton"]).QPushButton)]
     assert "Open release page" in names2 and "Download and install" not in names2
 
 
@@ -211,7 +211,7 @@ def test_save_falls_back_when_folder_is_read_only(window, tmp_path, monkeypatch)
     from pathlib import Path
 
     from cmo_studio.ui import main_window as mw
-    from PyQt6.QtWidgets import QFileDialog, QMessageBox
+    from PySide6.QtWidgets import QFileDialog, QMessageBox
     w.doc.path = Path(tmp_path / "ro" / "x.cmoproj")
     (tmp_path / "ro").mkdir()
     monkeypatch.setattr(mw, "_writable_dir", lambda d: d != tmp_path / "ro")

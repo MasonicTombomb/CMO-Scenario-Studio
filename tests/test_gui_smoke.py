@@ -4,7 +4,7 @@ import os
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
+QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
 
 @pytest.fixture(scope="module")
@@ -14,7 +14,7 @@ def app():
 
 @pytest.fixture
 def window(app, tmp_path):
-    from PyQt6.QtCore import QSettings
+    from PySide6.QtCore import QSettings
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow
@@ -73,8 +73,8 @@ def test_event_template(window, app, sample):
 
 def test_no_first_run_dialog_offscreen(tmp_path, monkeypatch):
     """Without a CMO install the first-run prompt must not be scheduled on a headless display (CI hang)."""
-    from PyQt6.QtCore import QSettings
-    from PyQt6.QtWidgets import QMessageBox
+    from PySide6.QtCore import QSettings
+    from PySide6.QtWidgets import QMessageBox
 
     import cmo_studio.settings as settings_mod
     from cmo_studio.settings import AppSettings
@@ -86,7 +86,7 @@ def test_no_first_run_dialog_offscreen(tmp_path, monkeypatch):
     s = AppSettings()
     s.q = QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
     w = MainWindow(s)
-    from PyQt6.QtTest import QTest
+    from PySide6.QtTest import QTest
     QTest.qWait(500)
     assert not shown
     w.doc.set_dirty(False)

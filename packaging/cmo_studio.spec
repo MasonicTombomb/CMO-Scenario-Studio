@@ -17,19 +17,19 @@ datas = [
 # Qt modules the studio never imports; leaving them out keeps the download small.
 excludes = [
     "tkinter", "unittest", "pydoc", "pytest",
-    "PyQt6.QtWebEngineCore", "PyQt6.QtWebEngineWidgets", "PyQt6.QtWebEngineQuick", "PyQt6.QtWebChannel",
-    "PyQt6.QtQml", "PyQt6.QtQuick", "PyQt6.QtQuickWidgets", "PyQt6.Qt3DCore", "PyQt6.QtMultimedia",
-    "PyQt6.QtMultimediaWidgets", "PyQt6.QtBluetooth", "PyQt6.QtNfc", "PyQt6.QtPositioning", "PyQt6.QtSensors",
-    "PyQt6.QtSerialPort", "PyQt6.QtSql", "PyQt6.QtDesigner", "PyQt6.QtHelp", "PyQt6.QtPdf", "PyQt6.QtPdfWidgets",
-    "PyQt6.QtCharts", "PyQt6.QtDataVisualization", "PyQt6.QtRemoteObjects", "PyQt6.QtSpatialAudio",
-    "PyQt6.QtTextToSpeech", "PyQt6.QtWebSockets", "PyQt6.QtOpenGL", "PyQt6.QtOpenGLWidgets",
+    "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtWebEngineQuick", "PySide6.QtWebChannel",
+    "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtQuickWidgets", "PySide6.Qt3DCore", "PySide6.QtMultimedia",
+    "PySide6.QtMultimediaWidgets", "PySide6.QtBluetooth", "PySide6.QtNfc", "PySide6.QtPositioning", "PySide6.QtSensors",
+    "PySide6.QtSerialPort", "PySide6.QtSql", "PySide6.QtDesigner", "PySide6.QtHelp", "PySide6.QtPdf", "PySide6.QtPdfWidgets",
+    "PySide6.QtCharts", "PySide6.QtDataVisualization", "PySide6.QtRemoteObjects", "PySide6.QtSpatialAudio",
+    "PySide6.QtTextToSpeech", "PySide6.QtWebSockets", "PySide6.QtOpenGL", "PySide6.QtOpenGLWidgets",
 ]
 
 a = Analysis(
     [str(HERE / "entry.py")],
     pathex=[str(SRC)],
     datas=datas,
-    hiddenimports=["PyQt6.QtSvg"],
+    hiddenimports=["PySide6.QtSvg"],
     excludes=excludes,
     noarchive=False,
 )

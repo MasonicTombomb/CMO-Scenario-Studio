@@ -52,9 +52,9 @@ def test_pdfs_are_committed():
 
 
 def test_help_menu_opens_the_manual(tmp_path, monkeypatch, sample):
-    QtWidgets = pytest.importorskip("PyQt6.QtWidgets")
-    from PyQt6.QtCore import QSettings
-    from PyQt6.QtGui import QDesktopServices
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtCore import QSettings
+    from PySide6.QtGui import QDesktopServices
 
     from cmo_studio.settings import AppSettings
     from cmo_studio.ui.main_window import MainWindow

@@ -6,9 +6,9 @@ import os
 from pathlib import Path
 from typing import Optional
 
-from PyQt6.QtCore import Qt, QTimer, QUrl
-from PyQt6.QtGui import QAction, QColor, QCloseEvent, QDesktopServices, QGuiApplication, QKeySequence
-from PyQt6.QtWidgets import (QDockWidget, QFileDialog, QLabel, QMainWindow, QMessageBox, QTabWidget)
+from PySide6.QtCore import Qt, QTimer, QUrl
+from PySide6.QtGui import QAction, QColor, QCloseEvent, QDesktopServices, QGuiApplication, QKeySequence
+from PySide6.QtWidgets import (QDockWidget, QFileDialog, QLabel, QMainWindow, QMessageBox, QTabWidget)
 
 from .. import APP_NAME, GITHUB_REPO, __version__
 from ..updater import RELEASES_PAGE
@@ -742,7 +742,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "Add to base", "Select an airbase (facility) or ship first - on the map or "
                                                          "in the Units tab.")
             return
-        from PyQt6.QtWidgets import QInputDialog
+        from PySide6.QtWidgets import QInputDialog
         default = 4
         if self.dbm.db is not None:
             base = self._usable_base(base, e)
@@ -795,7 +795,7 @@ class MainWindow(QMainWindow):
                                                      "hangar, hardened shelter, apron or airfield with room, or a "
                                                      "ship with a hangar or flight deck.")
             return None
-        from PyQt6.QtWidgets import QInputDialog
+        from PySide6.QtWidgets import QInputDialog
         choice, ok = QInputDialog.getItem(self, "Add to base", f"{base.name} cannot take {e.name}: {reason}.\n\n"
                                           f"Base it in another part of {base.group} instead:",
                                           [label for label, _ in options], 0, False)
@@ -1047,7 +1047,7 @@ class MainWindow(QMainWindow):
         self._quitting_for_update = True
         self.settings.set_value("window_state", self.saveState())
         self.settings.set_value("window_geometry", self.saveGeometry())
-        from PyQt6.QtWidgets import QApplication
+        from PySide6.QtWidgets import QApplication
         QApplication.instance().quit()
 
     def closeEvent(self, e: QCloseEvent):
