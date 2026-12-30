@@ -35,7 +35,7 @@ from pathlib import Path
 from typing import Optional
 
 from .. import __version__
-from ..model.project import Project
+from ..model.project import FORMAT_VERSION, Project
 from . import html as H
 from .compiler import compile_build_data, compile_reserves, compile_intercepts, compile_routes, page_names
 from .lua_writer import lua_comment_safe, lua_long_str, lua_sq, lua_str, lua_value
@@ -80,6 +80,16 @@ class Exporter:
         return f"Scenarios/{self.folder}"
 
     # ------------------------------------------------------------------ content
+    def _project_copy_json(self) -> str:
+        """The project.cmoproj copy. A project loaded from a newer Studio lacks that
+        Studio's unknown fields, so the copy is stamped with the current format version
+        rather than the newer one (the in-memory project is not modified)."""
+        if not getattr(self.p, "loaded_from_newer_version", 0):
+            return self.p.to_json()
+        d = self.p.to_dict()
+        d["version"] = FORMAT_VERSION
+        return json.dumps(d, indent=2, ensure_ascii=False)
+
     def build_files(self, include_readme: bool = True) -> dict[str, str]:
         """All generated files: relative POSIX path -> text."""
         p = self.p
@@ -93,7 +103,7 @@ class Exporter:
         for s in p.scripts:
             files[f"{L}/{s.name}.lua"] = _crlf(f"-- {s.name}.lua  ({p.meta.title})\n" + (
                 f"-- {s.notes}\n" if s.notes else "") + s.content.rstrip() + "\n")
-        files[f"{L}/project.cmoproj"] = p.to_json() + "\n"
+        files[f"{L}/project.cmoproj"] = self._project_copy_json() + "\n"
         files[f"{L}/README.txt"] = _crlf(self.instructions_text())
 
         pages = page_names(p)
@@ -289,6 +299,11 @@ Open `Lua/{self.folder}/project.cmoproj` in CMO Scenario Studio.
         root = Path(root)
         files = self.build_files(include_readme=include_readme)
         res = ExportResult(root=root)
+        if getattr(self.p, "loaded_from_newer_version", 0):
+            res.warnings.append(
+                "The exported project copy (project.cmoproj) was made by an older Studio than the "
+                "one that last saved this project, so it lacks fields from the newer version; "
+                "keep the original project file.")
         lua_dir = root / self.lua_dir
         manifest_path = lua_dir / MANIFEST
         old: list[str] = []
