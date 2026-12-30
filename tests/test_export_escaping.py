@@ -1,4 +1,4 @@
-"""1.9.1: long-bracket strings ending in ']' and apostrophes/backslashes in folder names and titles."""
+"""1.11.2: long-bracket strings ending in ']' and apostrophes/backslashes in folder names and titles."""
 import re
 
 import pytest
@@ -45,6 +45,9 @@ def test_lua_sq_and_comment_safe():
     assert lua_sq("C:\\a\\b") == "C:\\\\a\\\\b"
     assert lua_comment_safe("A ]] B") == "A ] ] B"
     assert lua_comment_safe("Plain") == "Plain"
+    # runs of three or more ']' must not leave a ']]' behind (a naive one-pass replace leaves one behind)
+    for t in ("]]]", "]]]]", "Op [A]]]", "a]]]]]b", "]] ]]"):
+        assert "]]" not in lua_comment_safe(t), t
 
 
 def _tricky(sample):

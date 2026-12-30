@@ -447,7 +447,6 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Save", str(exc))
             return False
         remove_file(autosave_path(self.doc.path))
-        remove_file(untitled_autosave_path(self.autosave_base()))
         self.settings.add_recent(str(self.doc.path))
         self.statusBar().showMessage(f"Saved {self.doc.path}", 4000)
         return True
@@ -467,9 +466,14 @@ class MainWindow(QMainWindow):
                 return False
             proj.loaded_from_newer_version = 0   # the user chose where it goes: it is a normal file from now on
             proj.version = FORMAT_VERSION
+        was_untitled = self.doc.path is None
         self.doc.path = Path(path)
         self.settings.set_value("project_dir", str(Path(path).parent))
-        return self.save_project()
+        ok = self.save_project()
+        if ok and was_untitled:
+            # Only this window's own never-saved autosave goes; another session's crash leftover must survive.
+            remove_file(untitled_autosave_path(self.autosave_base()))
+        return ok
 
     def _autosave(self):
         if not self.doc.dirty:
@@ -897,7 +901,10 @@ class MainWindow(QMainWindow):
             return
         if self.doc.path:
             remove_file(autosave_path(self.doc.path))
-        mark_clean_exit(self.autosave_base())
+        else:
+            # Only a never-saved window owns the untitled autosave. A window with a file open must leave a crash
+            # leftover alone (and must not stamp the clean-exit marker over it) so it is still offered next time.
+            mark_clean_exit(self.autosave_base())
         self.settings.set_value("window_state", self.saveState())
         self.settings.set_value("window_geometry", self.saveGeometry())
         e.accept()

@@ -51,7 +51,7 @@ def lua_sq(s: str) -> str:
 
 def lua_comment_safe(s: str) -> str:
     """Make ``s`` safe inside a ``--[[ ... ]]`` block comment (a ``]]`` would end it early)."""
-    return str(s).replace("]]", "] ]")
+    return re.sub(r"\](?=\])", "] ", str(s))   # every ']' followed by ']' gets a space, so ']]]' cannot survive
 
 
 def lua_long_str(s: str) -> str:

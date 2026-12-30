@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.11.2 — 2026-12-30
+
+A reliability patch: nothing new to learn, nothing to re-export except the fixes to generated Lua below.
+
+- **Fixed: a project made by a newer version of Studio could lose data.** It loaded, was relabelled as the current
+  format and had the fields this version does not know stripped on the next Save. It now loads, tells you, and Save
+  asks for a new file name instead of overwriting the original; autosave only writes the `.autosave` copy.
+- **Autosave can now be recovered.** Opening a project that has a newer `.autosave` asks *Recover* or *Discard*; the
+  `.autosave` is deleted after a save and on a clean close; projects that have never been saved are autosaved too and
+  offered back at the next start if Studio closed unexpectedly; an autosave failure (disk full, no permission) shows in
+  the status bar instead of failing silently. A crash leftover from a never-saved project is no longer deleted by
+  opening, saving or closing a different project.
+- **Fixed: invalid Lua when a script or text ended in `]`.** A long-string literal could be closed one character too
+  early. Output for texts that already worked is unchanged.
+- **Fixed: an apostrophe in the scenario folder name broke the build.** The folder name sits inside single quotes in
+  the generated launchers, event scripts and README; it is now escaped (not rejected, so existing names keep working).
+  The *Copy the console command* button and the log hint are escaped too. A `]]` (or `]]]`) in a title, setting or
+  variant name no longer ends the header comment of the generated Lua early.
+- **Fixed: a CMO folder with `#`, `%` or `?` in its name** could open the database read-write, or create a stray empty
+  file. The path is now percent-encoded so the database is always opened read-only.
+- **Release builds:** the code-signing certificate and password are only visible to the signing and build steps, not to
+  every step of the job. Tests now also run on every push and pull request (Windows, Python 3.10 and 3.13).
+- Tests: saved projects from 1.0.0, 1.5.0, 1.8.0, 1.9.0 and 1.11.1 are kept as frozen fixtures and checked to load,
+  validate, round-trip and export; new tests for each fix above.
+
 ## 1.11.1 — 2026-11-22
 
 - **Fixed: CMO exceptions "An item with the same key has already been added"** during an intercept: the manager could

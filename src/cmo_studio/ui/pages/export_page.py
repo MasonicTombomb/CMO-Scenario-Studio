@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFileDialog, QG
                              QRadioButton, QSplitter, QVBoxLayout, QWidget)
 
 from ...export import Exporter
+from ...export.lua_writer import lua_sq
 from ...model.validation import ERROR, WARNING, validate
 from ...tools.lua_engine import LuaUnavailable, check_syntax, dry_run_build, find_lua_dll
 from ..widgets import CodeEditor, hint_label, mono_font
@@ -104,7 +105,7 @@ class ExportPage(Page):
         gl.addWidget(self.steps)
         copy = QPushButton("Copy the console command")
         copy.clicked.connect(lambda: QGuiApplication.clipboard().setText(
-            f"ScenEdit_RunScript('/{self.project.meta.folder()}/Build_Scenario.lua')"))
+            f"ScenEdit_RunScript('/{lua_sq(self.project.meta.folder())}/Build_Scenario.lua')"))
         gl.addWidget(copy, 0, Qt.AlignmentFlag.AlignLeft)
         ll.addWidget(g)
         ll.addStretch()
@@ -300,7 +301,7 @@ class ExportPage(Page):
             self.log.appendPlainText(f"  removed {f.relative_to(root)}")
         if res.backup:
             self.log.appendPlainText(f"  backup  {res.backup}")
-        self.log.appendPlainText(f"Next: in CMO's Lua console run  ScenEdit_RunScript('/{exp.folder}/"
+        self.log.appendPlainText(f"Next: in CMO's Lua console run  ScenEdit_RunScript('/{exp.sqfolder}/"
                                  f"Build_Scenario.lua')")
         self._last_root = root
         self.ctx.status(f"Exported to {root}")

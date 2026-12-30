@@ -1,8 +1,13 @@
 """Back-compat: projects saved by released versions must keep loading, validating, round-tripping and exporting.
 
-The files in tests/fixtures/ are FROZEN. They were written by the real 1.9.0 code and are committed as-is.
-NEVER regenerate or re-save them from a test or from newer code: the whole point is that they are what an
-older release put on disk. If a fixture stops loading, fix the loader (or add a migration), not the fixture.
+The files in tests/fixtures/ are FROZEN and committed as-is. NEVER regenerate or re-save them from a test or
+from newer code: the whole point is that they are what an older release put on disk. If a fixture stops loading,
+fix the loader (or add a migration), not the fixture. The version in each file name is the release that wrote it:
+  * baltic_sentinel_1.0.0 / 1.5.0 / 1.8.0 / 1.9.0 are the shipped example project taken verbatim from those git
+    tags (git show v1.0.0:"examples/Baltic Sentinel.cmoproj"), so they are genuine files from older releases;
+  * the *_1.11.1 files were generated with the 1.11.1 code (the base of release 1.11.2) and cover newer
+    features (courses, forecast, formations, scripts).
+Note the on-disk "version" field is the FORMAT version, which is still 1 for all of them.
 
 To protect a new release, add a new frozen fixture once, per release:
   1. On the release branch, build a project with the real model API that exercises the features that
@@ -23,15 +28,21 @@ FIX = Path(__file__).parent / "fixtures"
 
 # name -> expected counts
 FIXTURES = {
+    "baltic_sentinel_1.0.0.cmoproj": dict(sides=3, units=19, zones=6, events=8, missions=6, formations=0,
+                                          scripts=2, forecast=0),
+    "baltic_sentinel_1.5.0.cmoproj": dict(sides=3, units=19, zones=6, events=8, missions=6, formations=1,
+                                          scripts=2, forecast=0),
+    "baltic_sentinel_1.8.0.cmoproj": dict(sides=3, units=19, zones=6, events=8, missions=6, formations=1,
+                                          scripts=2, forecast=0),
     "baltic_sentinel_1.9.0.cmoproj": dict(sides=3, units=19, zones=6, events=8, missions=6, formations=1,
                                           scripts=2, forecast=0),
-    "minimal_1.9.0.cmoproj": dict(sides=2, units=0, zones=0, events=0, missions=0, formations=0, scripts=0,
+    "minimal_1.11.1.cmoproj": dict(sides=2, units=0, zones=0, events=0, missions=0, formations=0, scripts=0,
                                   forecast=0),
-    "sample_full_1.9.0.cmoproj": dict(sides=3, units=7, zones=2, events=4, missions=3, formations=0, scripts=1,
+    "sample_full_1.11.1.cmoproj": dict(sides=3, units=7, zones=2, events=4, missions=3, formations=0, scripts=1,
                                       forecast=0),
-    "formation_1.9.0.cmoproj": dict(sides=3, units=11, zones=2, events=4, missions=3, formations=1, scripts=1,
+    "formation_1.11.1.cmoproj": dict(sides=3, units=11, zones=2, events=4, missions=3, formations=1, scripts=1,
                                     forecast=0),
-    "courses_forecast_1.9.0.cmoproj": dict(sides=2, units=86, zones=1, events=1, missions=0, formations=2,
+    "courses_forecast_1.11.1.cmoproj": dict(sides=2, units=86, zones=1, events=1, missions=0, formations=2,
                                            scripts=1, forecast=2),
 }
 
@@ -75,13 +86,13 @@ def test_export_succeeds(fixture_name, tmp_path):
 
 # ------------------------------------------------------------------ specific values
 def test_minimal_values():
-    p = Project.load(FIX / "minimal_1.9.0.cmoproj")
+    p = Project.load(FIX / "minimal_1.11.1.cmoproj")
     assert p.meta.title == "Frozen Minimal"
     assert len(p.sides) == 2
 
 
 def test_sample_values():
-    p = Project.load(FIX / "sample_full_1.9.0.cmoproj")
+    p = Project.load(FIX / "sample_full_1.11.1.cmoproj")
     assert p.meta.title == "Test Scenario"
     assert p.meta.setting == "Baltic Sea"
     assert p.key_values["MY_KEY"] == "42"
@@ -93,14 +104,14 @@ def test_sample_values():
 
 
 def test_formation_values():
-    p = Project.load(FIX / "formation_1.9.0.cmoproj")
+    p = Project.load(FIX / "formation_1.11.1.cmoproj")
     f = p.formations[0]
     assert f.name == "Red SAG" and f.preset == "circular_screen" and len(f.members) == 4
     assert p.unit(f.lead) is not None
 
 
 def test_course_and_forecast_values():
-    p = Project.load(FIX / "courses_forecast_1.9.0.cmoproj")
+    p = Project.load(FIX / "courses_forecast_1.11.1.cmoproj")
     viper = next(u for u in p.units if u.name == "VIPER 1")
     assert viper.course.finish == "rtb" and len(viper.course.waypoints) == 3
     assert viper.course.waypoints[0].altitude == 9000
@@ -123,7 +134,7 @@ def test_baltic_sentinel_values():
 def test_unknown_keys_still_load(tmp_path):
     """A file with keys this version has never heard of (e.g. written by a newer release) must still open.
     Whether the unknown keys survive a save is deliberately not asserted here."""
-    data = json.loads((FIX / "sample_full_1.9.0.cmoproj").read_text(encoding="utf-8"))
+    data = json.loads((FIX / "sample_full_1.11.1.cmoproj").read_text(encoding="utf-8"))
     data["some_future_top_level_key"] = {"a": 1}
     data["meta"]["some_future_meta_key"] = "x"
     data["units"][0]["some_future_unit_key"] = [1, 2, 3]

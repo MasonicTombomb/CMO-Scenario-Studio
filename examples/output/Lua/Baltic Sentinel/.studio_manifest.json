@@ -1,6 +1,6 @@
 {
-  "generator": "CMO Scenario Studio 1.11.1",
-  "written": "2026-11-22T17:55:50",
+  "generator": "CMO Scenario Studio 1.11.2",
+  "written": "2026-12-30T20:43:29",
   "files": [
     "Lua/Baltic Sentinel/Build_PLAY_NATO.lua",
     "Lua/Baltic Sentinel/Build_PLAY_RUSSIA.lua",

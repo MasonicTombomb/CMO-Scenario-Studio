@@ -168,3 +168,70 @@ def test_autosave_failure_reported_once(window, tmp_path, sample, monkeypatch):
     window.statusBar().clearMessage()
     window._autosave()
     assert window.statusBar().currentMessage() == ""   # no spam
+
+
+# ---- regressions found while verifying 1.11.2 -------------------------------------------------------------
+
+def _leftover_untitled(window):
+    """A crash leftover: an untitled autosave newer than any clean exit, as a previous session would leave."""
+    a = D.untitled_autosave_path(window.autosave_base())
+    a.parent.mkdir(parents=True, exist_ok=True)
+    window.doc.project.save(a)
+    _age(a, 30)
+    return a
+
+
+def test_titled_window_keeps_untitled_crash_leftover(window, tmp_path, sample):
+    """Starting the app with a project argument (or saving/closing a titled window) must not delete the
+    unrecovered autosave of a previous crashed never-saved project."""
+    a = _leftover_untitled(window)
+    f = tmp_path / "p.cmoproj"
+    sample.save(f)
+    window.open_project(str(f))
+    window.doc.set_dirty(True)
+    assert window.save_project()
+    assert a.is_file(), "saving a titled project deleted another session's untitled autosave"
+    window.doc.set_dirty(False)
+    window.close()
+    assert a.is_file(), "closing a titled window deleted another session's untitled autosave"
+    assert D.recoverable_untitled(window.autosave_base()) == a
+
+
+def test_save_as_from_untitled_removes_its_own_autosave(window, tmp_path, monkeypatch):
+    from PyQt6.QtWidgets import QFileDialog
+    with window.doc.modify("edit"):
+        window.doc.project.meta.title = "Brand new"
+    window._autosave()
+    a = D.untitled_autosave_path(window.autosave_base())
+    assert a.is_file()
+    target = tmp_path / "brand_new.cmoproj"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args, **kw: (str(target), ""))
+    assert window.save_project_as()
+    assert target.is_file()
+    assert not a.exists()
+
+
+def test_confirm_discard_drops_autosave(window, tmp_path, sample, monkeypatch):
+    """Discarding unsaved changes in the Save/Discard/Cancel box must not leave an autosave to 'recover'."""
+    from PyQt6.QtWidgets import QMessageBox
+    f = tmp_path / "p.cmoproj"
+    sample.save(f)
+    window.open_project(str(f))
+    window.doc.set_dirty(True)
+    window._autosave()
+    assert D.autosave_path(f).is_file()
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Discard)
+    assert window._confirm_discard()
+    assert not D.autosave_path(f).exists()
+
+
+def test_confirm_discard_drops_untitled_autosave(window, monkeypatch):
+    from PyQt6.QtWidgets import QMessageBox
+    with window.doc.modify("edit"):
+        pass
+    window._autosave()
+    a = D.untitled_autosave_path(window.autosave_base())
+    assert a.is_file()
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Discard)
+    assert window._confirm_discard()
+    assert not a.exists()
