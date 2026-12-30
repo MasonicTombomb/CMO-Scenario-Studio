@@ -1,4 +1,4 @@
-"""Updater hardening: checksum download errors, download size cap, optional publisher thumbprint pin (no network)."""
+"""Updater hardening: checksum download errors, download size cap (no network)."""
 import hashlib
 import io
 
@@ -83,39 +83,3 @@ def test_unknown_size_uses_absolute_cap(tmp_path, monkeypatch):
     monkeypatch.setattr(updater, "MAX_DOWNLOAD_BYTES", 50)
     with pytest.raises(UpdateError, match="larger than expected"):
         updater.prepare_update(_release(size=0), folder=tmp_path)
-
-
-# ------------------------------------------------------------------ publisher pin
-@pytest.fixture
-def installer(tmp_path):
-    f = tmp_path / NAME
-    f.write_bytes(b"setup")
-    return f, f"{hashlib.sha256(b'setup').hexdigest()}  {NAME}"
-
-
-def test_empty_pin_changes_nothing(installer, monkeypatch):
-    f, sha = installer
-    assert updater.PINNED_PUBLISHER_THUMBPRINTS == ()
-    monkeypatch.setattr(updater, "authenticode", lambda p: Signature("NotSigned"))
-    assert updater.verify_installer(f, sha).status == "NotSigned"
-
-
-def test_pin_accepts_listed_thumbprint(installer, monkeypatch):
-    f, sha = installer
-    monkeypatch.setattr(updater, "PINNED_PUBLISHER_THUMBPRINTS", ("AB12CD",))
-    monkeypatch.setattr(updater, "authenticode", lambda p: Signature("Valid", "CN=S", "ab12cd"))
-    assert updater.verify_installer(f, sha).valid
-
-
-def test_pin_rejects_other_thumbprint_and_unsigned(installer, monkeypatch):
-    f, sha = installer
-    monkeypatch.setattr(updater, "PINNED_PUBLISHER_THUMBPRINTS", ("AB12CD",))
-    monkeypatch.setattr(updater, "authenticode", lambda p: Signature("Valid", "CN=S", "FFFF"))
-    with pytest.raises(UpdateError, match="pinned"):
-        updater.verify_installer(f, sha)
-    monkeypatch.setattr(updater, "authenticode", lambda p: Signature("NotSigned"))
-    with pytest.raises(UpdateError, match="not signed"):
-        updater.verify_installer(f, sha)
-    monkeypatch.setattr(updater, "authenticode", lambda p: Signature("HashMismatch", "CN=S", "AB12CD"))
-    with pytest.raises(UpdateError):
-        updater.verify_installer(f, sha)

@@ -68,6 +68,32 @@ def test_failed_save_as_restores_path_and_newer_guard(window, tmp_path, sample, 
     assert target.is_file()
 
 
+def test_permission_error_in_save_as_does_not_open_hole_to_original(window, tmp_path, sample, monkeypatch):
+    """Save As of a newer-format file to an unwritable place re-enters Save As; picking the original there must
+    still ask before overwriting it (the flag was cleared for the first attempt)."""
+    f = _newer_file(tmp_path, sample)
+    before = f.read_bytes()
+    window.open_project(str(f))
+    window.doc.set_dirty(True)
+    picks = iter([str(tmp_path / "locked.cmoproj"), str(f)])
+    monkeypatch.setattr("cmo_studio.ui.main_window.QFileDialog.getSaveFileName", lambda *a, **k: (next(picks), ""))
+    monkeypatch.setattr("cmo_studio.ui.main_window.QMessageBox.information", lambda *a, **k: None)
+    monkeypatch.setattr("cmo_studio.ui.main_window.QMessageBox.critical", lambda *a, **k: None)
+    asked = []
+    monkeypatch.setattr(window, "_ask_overwrite_newer", lambda p: asked.append(p) or False)
+
+    def locked(self, path):
+        if Path(path).name == "locked.cmoproj":
+            raise PermissionError("locked")
+    real = Project.save
+    monkeypatch.setattr(Project, "save", lambda self, p: locked(self, p) or real(self, p))
+    assert window.save_project_as() is False
+    assert asked, "the overwrite-newer question was skipped"
+    assert f.read_bytes() == before
+    assert window.doc.path == f
+    assert window.doc.project.loaded_from_newer_version == FORMAT_VERSION + 1
+
+
 def test_failed_save_as_of_untitled_keeps_untitled(window, tmp_path, monkeypatch):
     window.doc.set_dirty(True)
     assert window.doc.path is None

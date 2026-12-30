@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.11.3 — 2026-12-30
+
+A second reliability patch. **Re-export** scenarios to get the two generated-Lua changes below; nothing else needs redoing.
+
+- **Safer saving.** Projects and the callsign, area, template and route libraries are written to a temporary file,
+  flushed to disk, then swapped in, and a brief lock by antivirus or OneDrive is retried. A failed save leaves no
+  stray temporary file and never damages the old one. Two files that differ only by extension no longer share a
+  temporary name.
+- **Fixed: a failed *Save As* left the window pointing at a file that was never written.** The old file name is
+  restored, and a project made by a newer Studio stays protected: *Save* still asks for a new name instead of
+  overwriting it, even when the first Save As target was read-only and the file dialog opens a second time.
+- **File > New** now offers to recover an unsaved scenario left by a crash before anything can overwrite it.
+- **Opening a project that needs a different CMO database** now says so in the status bar (no CMO folder, database
+  not found, could not be opened, or a different one is open) instead of silently keeping the open one.
+- **Fixed: keyboard zoom (+ / -) at the map's maximum zoom** moved the view and did not update the other panels.
+- **Fixed: saving a template, exporting a template library or exporting a zip to a read-only folder or a full disk**
+  raised an error instead of showing a message.
+- **Generated Lua: a trailing `--` comment in a "Lua expression is true" condition** no longer swallows the closing
+  bracket. Every such condition is now written with line breaks around the expression; behaviour is identical for
+  expressions that already worked.
+- **Generated Lua: a reinforcement that could not be spawned** (CMO refused, or the template was missing) is now
+  retried, up to three attempts, then logs one "Giving up" message. A reinforcement that did spawn is never repeated.
+- **Updater:** a missing, empty or malformed checksum file gives a clear message, and a download larger than the
+  release's advertised size plus a margin (500 MB when unknown) is stopped and its partial file removed.
+- **A corrupt or non-SQLite `.db3`** now shows "is not a readable CMO database" instead of a raw SQLite error.
+- **Importing a legacy Build_Scenario.lua** no longer stops at one malformed value: bad rows are skipped and listed
+  at the end of the import report.
+- **Release builds** install exact, hash-checked build tools (`requirements-build.txt`), pin every GitHub Action to a
+  commit and keep them current with Dependabot, run the release checks before the long build, grant write access
+  only to the publishing job, and attach a build attestation to tagged releases
+  (`gh attestation verify <file> --repo MasonicTombomb/CMO-Scenario-Studio`).
+- Tests: new tests for each fix above, including the real Lua engine for the generated-Lua changes.
+
 ## 1.11.2 — 2026-12-30
 
 A reliability patch: nothing new to learn, nothing to re-export except the fixes to generated Lua below.

@@ -31,9 +31,6 @@ API_LATEST = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 RELEASES_PAGE = f"https://github.com/{GITHUB_REPO}/releases"
 ALLOWED_HOSTS = ("github.com", "api.github.com", "objects.githubusercontent.com",
                  "release-assets.githubusercontent.com", "github-releases.githubusercontent.com")
-# Optional publisher pin: Authenticode certificate thumbprints (hex, any case) that a downloaded installer must be
-# signed with. Empty (the default) means no pin: behaviour is unchanged and unsigned releases keep updating.
-PINNED_PUBLISHER_THUMBPRINTS: tuple[str, ...] = ()
 # Download size cap: the release's advertised asset size plus this margin; MAX_DOWNLOAD_BYTES when the size is unknown.
 DOWNLOAD_MARGIN = 16 * 1024 * 1024
 MAX_DOWNLOAD_BYTES = 500 * 1024 * 1024
@@ -192,7 +189,6 @@ def download(url: str, dest: Path, progress: Optional[Callable[[int, int], bool]
 class Signature:
     status: str          # 'Valid', 'NotSigned', 'HashMismatch', ... (PowerShell SignatureStatus) or 'Unknown'
     subject: str = ""
-    thumbprint: str = ""
 
     @property
     def valid(self) -> bool:
@@ -204,8 +200,7 @@ def authenticode(path: Path) -> Signature:
     if sys.platform != "win32":
         return Signature("Unknown")
     ps = ("$s = Get-AuthenticodeSignature -LiteralPath $env:CMO_SIG_PATH; "
-          "Write-Output $s.Status; Write-Output $s.SignerCertificate.Subject; "
-          "Write-Output $s.SignerCertificate.Thumbprint")
+          "Write-Output $s.Status; Write-Output $s.SignerCertificate.Subject")
     try:
         res = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True,
                              text=True, timeout=30, env={**_env(), "CMO_SIG_PATH": str(path)},
@@ -213,8 +208,7 @@ def authenticode(path: Path) -> Signature:
     except (OSError, subprocess.SubprocessError):
         return Signature("Unknown")
     lines = [ln.strip() for ln in res.stdout.splitlines()]
-    return Signature(lines[0] if lines and lines[0] else "Unknown", lines[1] if len(lines) > 1 else "",
-                     lines[2] if len(lines) > 2 else "")
+    return Signature(lines[0] if lines and lines[0] else "Unknown", lines[1] if len(lines) > 1 else "")
 
 
 def _env() -> dict:
@@ -237,13 +231,6 @@ def verify_installer(path: Path, sha_text: str, current_exe: Optional[Path] = No
     if got != want:
         raise UpdateError(f"The download does not match the release checksum.\nExpected {want}\nGot      {got}")
     sig = authenticode(path)
-    if PINNED_PUBLISHER_THUMBPRINTS:
-        if not sig.valid:
-            raise UpdateError(f"The installer is not signed with a valid signature ({sig.status}), but this version "
-                              "only accepts installers from a pinned publisher. Not installing it.")
-        if sig.thumbprint.strip().upper() not in {t.strip().upper() for t in PINNED_PUBLISHER_THUMBPRINTS}:
-            raise UpdateError("The installer's signing certificate does not match the pinned publisher.\n"
-                              f"Certificate thumbprint: {sig.thumbprint or 'unknown'}")
     me = authenticode(current_exe) if current_exe else Signature("Unknown")
     if me.valid:
         if not sig.valid:

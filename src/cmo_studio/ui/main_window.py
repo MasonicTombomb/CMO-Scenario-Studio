@@ -111,6 +111,7 @@ class MainWindow(QMainWindow):
         self.doc.reset.connect(self._update_undo)
         self.dbm.changed.connect(self._db_changed)
 
+        self._newer_origin: Optional[Path] = None   # newer-format file a running Save As started from
         self._recovery_offered = False   # was the crash-leftover of a never-saved project offered yet
         self._autosave_failing = False
         self.autosave = QTimer(self)
@@ -479,10 +480,14 @@ class MainWindow(QMainWindow):
             path += PROJECT_SUFFIX
         proj = self.doc.project
         old_path, old_newer, old_version = self.doc.path, proj.loaded_from_newer_version, proj.version
-        if proj.loaded_from_newer_version:
-            if self.doc.path and Path(path).resolve() == self.doc.path.resolve() \
-                    and not self._ask_overwrite_newer(Path(path)):
-                return False
+        # A nested call (save_project -> save_project_as after PermissionError) sees the flag already cleared,
+        # so the file the project came from is remembered in _newer_origin.
+        guard = self.doc.path if proj.loaded_from_newer_version else self._newer_origin
+        if guard and Path(path).resolve() == guard.resolve() and not self._ask_overwrite_newer(Path(path)):
+            return False
+        outer_origin = self._newer_origin
+        if old_newer:
+            self._newer_origin = old_path
         was_untitled = self.doc.path is None
         self.doc.path = Path(path)
         if old_newer:
@@ -496,6 +501,7 @@ class MainWindow(QMainWindow):
             ok = False
             raise
         finally:
+            self._newer_origin = outer_origin
             if not ok:
                 self.doc.path = old_path
                 proj.loaded_from_newer_version = old_newer

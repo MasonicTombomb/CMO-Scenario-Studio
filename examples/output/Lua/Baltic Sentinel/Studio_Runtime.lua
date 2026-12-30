@@ -146,6 +146,18 @@ function StudioSpawn(id)
       StudioLog('Could not spawn ' .. spec.name .. ': ' .. tostring(u))
     end
   end
+  if #added == 0 then
+    -- nothing was added (CMO error, missing template): allow a later call to retry, a few times only
+    local tkey = 'STUDIO_SPAWN_TRIES_' .. id
+    local tries = StudioGetNumKV(tkey, 0) + 1
+    StudioSetKV(tkey, tries)
+    if tries >= (STUDIO.SPAWN_ATTEMPTS or 3) then
+      StudioLog('Giving up on reinforcement ' .. tostring(r.name) .. ' after ' .. tries .. ' attempts')
+    else
+      StudioSetFlag('STUDIO_SPAWNED_' .. id, false)
+    end
+    return added
+  end
   StudioLog('Spawned ' .. #added .. ' x ' .. r.name)
   return added
 end

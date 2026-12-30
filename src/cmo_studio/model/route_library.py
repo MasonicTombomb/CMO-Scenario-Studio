@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
+from .fileio import atomic_write_text
 from .project import Course, _from_plain, _to_plain, new_id
 
 FORMAT = "cmo-studio-routes"
@@ -64,9 +65,7 @@ class RouteLibrary:
     def save(self, path: str | Path) -> None:
         p = Path(path)
         p.parent.mkdir(parents=True, exist_ok=True)
-        tmp = p.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.to_dict(), indent=1), encoding="utf-8")
-        tmp.replace(p)
+        atomic_write_text(p, json.dumps(self.to_dict(), indent=1))
 
     @classmethod
     def load(cls, path: str | Path) -> "RouteLibrary":

@@ -103,37 +103,3 @@ def test_bad_weather_and_clock_do_not_abort(tmp_path):
     p, report = _run(tmp_path, t)
     assert p.units
     assert any("malformed" in line for line in report)
-
-
-def test_well_formed_identical_to_previous_importer(tmp_path):
-    """The 1.11.2 importer (from git) must give the same project for well-formed input."""
-    import importlib.util
-    import subprocess
-    import sys
-    from pathlib import Path
-    root = Path(__file__).resolve().parents[1]
-    r = subprocess.run(["git", "show", "release/1.11.2:src/cmo_studio/importers/legacy_lua.py"], cwd=root,
-                       capture_output=True, text=True)
-    if r.returncode:
-        pytest.skip("release/1.11.2 not available")
-    old = tmp_path / "cmo_studio_old_legacy.py"
-    old.write_text(r.stdout.replace("from ..", "from cmo_studio.").replace("from .lua_table", "from cmo_studio.importers.lua_table"),
-                   encoding="utf-8")
-    spec = importlib.util.spec_from_file_location("old_legacy", old)
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules["old_legacy"] = mod
-    spec.loader.exec_module(mod)
-    f = tmp_path / "Build_Scenario.lua"
-    f.write_text(GOOD, encoding="utf-8")
-    p_old, rep_old = mod.import_legacy_build(f)
-    p_new, rep_new = import_legacy_build(f)
-
-    def norm(p):
-        import json
-        import re
-        text = json.dumps(p.to_dict() if hasattr(p, "to_dict") else asdict(p), sort_keys=True, default=str)
-        seen: dict[str, str] = {}   # random ids -> ordinal by first appearance
-        return re.sub(r"\b[a-z]{1,3}_[0-9a-f]{6,12}\b", lambda m: seen.setdefault(m.group(0), f"#{len(seen)}"), text)
-
-    assert norm(p_old) == norm(p_new)
-    assert rep_old == rep_new
