@@ -12,9 +12,16 @@
 5. **Inspector**: the details of whatever is selected. Select a unit on the map and its name, side, position and
    behaviour appear here, ready to edit.
 6. **Database panel**: CMO's unit database. Search it for any ship, aircraft, ground unit or facility and place it
-   on the map (Chapter 9). It stays open on every tab.
-7. **Issues panel**: problems the studio has found in your scenario, updated as you work (Chapter 21).
+   on the map (Chapter 9). It opens on the **Map**, **Units** and **Formations** tabs, where you use it, and gets out of
+   the way on the other tabs to give them more room. If you close or open it yourself, the studio respects that.
+7. **Issues panel**: problems the studio has found in your scenario, updated as you work (Chapter 21). The
+   **Build & Export** tab shows the same count in red (errors) or amber (warnings only), so you can see it from any tab.
 8. **Status bar**: short messages, such as *Saved* or the coordinates under the mouse, and the database in use.
+
+!!! tip "Tab counts and hints"
+    Tab names show how many items they hold, for example **Units (19)**. A list that is still empty says what to do
+    first, and a greyed-out button explains why when you hover over it (for example, *Select one or more units in the
+    table first*). Hover over a tab for a one-line description of what it is for.
 
 !!! tip "Rearranging the window"
     Drag the borders between panels to resize them. The **Database** and **Issues** panels can be dragged out by

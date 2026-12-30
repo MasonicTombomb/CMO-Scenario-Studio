@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.12.0 — 2026-12-30
+
+A friendlier-interface release. No project-format or export change: your existing projects and exported scenarios
+work as before, and nothing was moved or renamed.
+
+- **Tab counts.** Tab names show how many items they hold (*Units (19)*, *Events (8)*, and so on), and *Build & Export*
+  turns red or amber and shows the number of errors or warnings, so problems are visible from any tab.
+- **Empty lists explain themselves.** Units, Formations, Sides, Areas, Missions, Events, Scripts, Special actions,
+  the event trigger, condition and action lists, the Timeline and the file list on *Build & Export* now say what to do
+  first instead of showing a blank panel.
+- **Greyed-out buttons say why.** Hover over a disabled button or field to see what to select first. Buttons that
+  need a selection (for example *Delete selected* or *Duplicate*) are now disabled until you select something.
+- **More room on the pages that do not use the Database panel.** The Database panel now opens on *Map*, *Units* and
+  *Formations* and hides itself on the other tabs. If you close or open it yourself, the studio leaves it alone.
+- **Tooltips** on every tab and on the main buttons, and a one-line note on the Units form telling you to select a
+  unit to edit it.
+- *Build & Export* warns above the *Export* button when the project still has errors.
+- Selected and unselected tab names use the same text colour now; the selected tab is shown by its background and
+  accent line, which is what allows the red and amber error colour on *Build & Export*.
+- Tests: new tests for the hints, badges, dock behaviour and disabled-button reasons.
+
 ## 1.11.3 — 2026-12-30
 
 A reliability patch. It also contains everything listed under 1.11.2 below, which was never released on its own.
