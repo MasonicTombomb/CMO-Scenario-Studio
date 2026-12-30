@@ -53,6 +53,7 @@ class BriefingsPage(Page):
             bar.addWidget(b)
         lst = QToolButton()
         lst.setText("• List")
+        lst.setToolTip("Turn the selected lines into a bulleted list.")
         lst.clicked.connect(self._list)
         bar.addWidget(lst)
         ins = QPushButton("Insert ▾")
@@ -66,6 +67,7 @@ class BriefingsPage(Page):
         menu.addAction("Table", lambda: self.editor.insertPlainText(
             "<table>\n\t<tr><th>Unit</th><th>Task</th></tr>\n\t<tr><td></td><td></td></tr>\n</table>\n"))
         ins.setMenu(menu)
+        ins.setToolTip("Insert an order of battle, flight schedule, briefing skeleton, image or table.")
         bar.addWidget(ins)
         self.pack_btn = QPushButton("Briefing pack (PDF)...")
         self.pack_btn.setToolTip("A NATO-style operation order with an intelligence summary, air tasking schedule "
@@ -74,10 +76,13 @@ class BriefingsPage(Page):
         bar.addWidget(self.pack_btn)
         ml.addLayout(bar)
         self.auto = QCheckBox("Prepend automatic header (author, date, location, sides, duration, ratings)")
+        self.auto.setToolTip("Adds a summary of the scenario details above your own text in CMO.")
         self.auto.toggled.connect(self._auto)
         ml.addWidget(self.auto)
         self.editor = CodeEditor("html")
         self.editor.textChanged.connect(self._text)
+        self.editor.setPlaceholderText("Empty page. Type HTML here, or use Insert to add a briefing skeleton, "
+                                       "order of battle or table. The preview on the right updates as you type.")
         ml.addWidget(self.editor, 1)
         split.addWidget(mid)
 

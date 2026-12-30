@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import (QCheckBox, QFormLayout, QHBoxLayout, QInputDialog, 
 
 from ...model.project import Script, SpecialAction
 from ...tools.lua_engine import LuaUnavailable, check_syntax, find_lua_dll
+from ..hints import attach_empty_hint, explain_disabled
 from ..widgets import CodeEditor, IdCombo, hint_label
 from .base import AppContext, Binder, Page
 
@@ -66,12 +67,20 @@ class ScriptsPage(Page):
         ll.setContentsMargins(0, 0, 0, 0)
         self.list = QListWidget()
         self.list.currentItemChanged.connect(self._pick)
+        attach_empty_hint(self.list, "No scripts yet. Press New to write a Lua script, then call it from an event "
+                                     "with the Run project script action.")
         ll.addWidget(self.list)
         row = QHBoxLayout()
-        for text, fn in (("New", self._new), ("Rename", self._rename), ("Delete", self._delete)):
-            b = QPushButton(text)
+        self.new_btn, self.rename_btn, self.del_btn = (QPushButton(t) for t in ("New", "Rename", "Delete"))
+        for b, fn, tip in ((self.new_btn, self._new, "Add a new Lua script to the project."),
+                           (self.rename_btn, self._rename, "Rename the selected script. Events that run it are "
+                                                           "updated."),
+                           (self.del_btn, self._delete, "Delete the selected script.")):
+            b.setToolTip(tip)
             b.clicked.connect(fn)
             row.addWidget(b)
+        for b in (self.rename_btn, self.del_btn):
+            explain_disabled(b, "Select or create a script first.")
         ll.addLayout(row)
         ll.addWidget(hint_label(
             "Each script is exported as Lua\\<Folder>\\<name>.lua. Call it from an event with the "
@@ -91,9 +100,11 @@ class ScriptsPage(Page):
         top.addStretch()
         self.init = b.check(QCheckBox("Load on init (run from LuaInit.lua)"), "load_on_init")
         top.addWidget(self.init)
-        ins = QPushButton("Insert snippet ▾")
+        ins = self.ins_btn = QPushButton("Insert snippet ▾")
+        ins.setToolTip("Insert a ready-made piece of Lua at the cursor.")
         top.addWidget(ins)
-        chk = QPushButton("Check syntax")
+        chk = self.chk_btn = QPushButton("Check syntax")
+        chk.setToolTip("Check the script for Lua syntax errors using CMO's own Lua.")
         chk.clicked.connect(lambda: check_lua(self.ctx, self.title_lbl.text() or "script", self.editor.toPlainText(),
                                               self))
         top.addWidget(chk)
@@ -107,6 +118,8 @@ class ScriptsPage(Page):
         self.notes.setPlaceholderText("one-line description (written as a comment at the top of the file)")
         f.addRow("Notes:", self.notes)
         rl.addLayout(f)
+        for w in (self.editor, self.init, self.notes, self.ins_btn, self.chk_btn):
+            explain_disabled(w, "Select or create a script first.")
         split.addWidget(right)
         split.setSizes([260, 900])
 
@@ -130,7 +143,7 @@ class ScriptsPage(Page):
         s = self.project.script(self.sid) if self.sid else None
         self.b.load()
         self.title_lbl.setText(f"{s.name}.lua" if s else "")
-        for w in (self.editor, self.init, self.notes):
+        for w in (self.editor, self.init, self.notes, self.ins_btn, self.chk_btn, self.rename_btn, self.del_btn):
             w.setEnabled(s is not None)
 
     def _pick(self, cur, _prev=None):
@@ -198,12 +211,18 @@ class SpecialActionsPage(Page):
         ll.setContentsMargins(0, 0, 0, 0)
         self.list = QListWidget()
         self.list.currentItemChanged.connect(self._pick)
+        attach_empty_hint(self.list, "No special actions yet. Press New to add a button the player can press "
+                                     "in CMO. Needs at least one side.")
         ll.addWidget(self.list)
         row = QHBoxLayout()
-        for text, fn in (("New", self._new), ("Delete", self._delete)):
-            b = QPushButton(text)
+        self.new_btn, self.del_btn = QPushButton("New"), QPushButton("Delete")
+        for b, fn, tip in ((self.new_btn, self._new, "Add a special action for the first side. Needs at least "
+                                                     "one side."),
+                           (self.del_btn, self._delete, "Delete the selected special action.")):
+            b.setToolTip(tip)
             b.clicked.connect(fn)
             row.addWidget(b)
+        explain_disabled(self.del_btn, "Select or create a special action first.")
         ll.addLayout(row)
         ll.addWidget(hint_label("Special actions are buttons the player can press in CMO (Game > Special "
                                 "Actions). They are skipped for computer-controlled sides."))
@@ -226,8 +245,10 @@ class SpecialActionsPage(Page):
         flags.addWidget(self.rep)
         flags.addWidget(self.act)
         flags.addStretch()
-        ins = QPushButton("Insert snippet ▾")
-        chk = QPushButton("Check syntax")
+        ins = self.ins_btn = QPushButton("Insert snippet ▾")
+        chk = self.chk_btn = QPushButton("Check syntax")
+        ins.setToolTip("Insert a ready-made piece of Lua at the cursor.")
+        chk.setToolTip("Check the script for Lua syntax errors using CMO's own Lua.")
         flags.addWidget(ins)
         flags.addWidget(chk)
         f.addRow(flags)
@@ -238,6 +259,8 @@ class SpecialActionsPage(Page):
         chk.clicked.connect(lambda: check_lua(self.ctx, self.name.text() or "special action",
                                               self.editor.toPlainText(), self))
         rl.addWidget(self.editor, 1)
+        for w in (self.name, self.side, self.desc, self.rep, self.act, self.editor, self.ins_btn, self.chk_btn):
+            explain_disabled(w, "Select or create a special action first.")
         split.addWidget(right)
         split.setSizes([260, 900])
 
@@ -258,7 +281,8 @@ class SpecialActionsPage(Page):
         self.side.set_items([(s.name, s.id) for s in p.sides], keep=False)
         self.b.load()
         en = self._sa() is not None
-        for w in (self.name, self.side, self.desc, self.rep, self.act, self.editor):
+        for w in (self.name, self.side, self.desc, self.rep, self.act, self.editor, self.ins_btn, self.chk_btn,
+                  self.del_btn):
             w.setEnabled(en)
 
     def _pick(self, cur, _prev=None):

@@ -12,6 +12,7 @@ from PyQt6.QtGui import QColor, QFont
 from PyQt6.QtWidgets import QDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QVBoxLayout
 
 from ..model.project import Project
+from .hints import attach_empty_hint
 
 KIND_COLORS = {
     "Unit": "#3d8bfd", "Side": "#c8ccd4", "Mission": "#30a46c", "Event": "#f5a524", "Area": "#12a594",
@@ -128,6 +129,7 @@ class SearchDialog(QDialog):
         lay.addWidget(self.edit)
         self.list = QListWidget()
         self.list.itemActivated.connect(self._activate)
+        attach_empty_hint(self.list, "No matches. Try fewer or different words.")
         lay.addWidget(self.list, 1)
         self.status = QLabel("")
         self.status.setProperty("hint", True)

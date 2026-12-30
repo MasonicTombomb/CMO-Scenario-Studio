@@ -15,6 +15,7 @@ from ...export import Exporter
 from ...export.lua_writer import lua_sq
 from ...model.validation import ERROR, WARNING, validate
 from ...tools.lua_engine import LuaUnavailable, check_syntax, dry_run_build, find_lua_dll
+from ..hints import attach_empty_hint, explain_disabled
 from ..widgets import CodeEditor, hint_label, mono_font
 from .base import AppContext, Page
 
@@ -39,8 +40,10 @@ class ExportPage(Page):
         gl.addWidget(self.summary)
         row = QHBoxLayout()
         val = QPushButton("Validate")
+        val.setToolTip("Check the project for errors and warnings. Results appear in the Issues panel.")
         val.clicked.connect(self._validate)
         syn = QPushButton("Check Lua syntax")
+        syn.setToolTip("Check every generated Lua file for syntax errors using CMO's own Lua.")
         syn.clicked.connect(self._syntax)
         row.addWidget(val)
         row.addWidget(syn)
@@ -50,6 +53,7 @@ class ExportPage(Page):
         dry = QPushButton("Dry-run build")
         dry.setToolTip("Runs Build_Scenario.lua and every event script in CMO's own Lua 5.4 against a strict "
                        "mock of the ScenEdit API - no CMO needed")
+        self.variant.setToolTip("Which version of the scenario to dry-run.")
         dry.clicked.connect(self._dry)
         row.addWidget(QLabel("Version:"))
         row.addWidget(self.variant, 1)
@@ -67,12 +71,17 @@ class ExportPage(Page):
             self.mode.addButton(r, i)
             gl.addWidget(r)
         self.r_cmo.setChecked(True)
+        self.r_cmo.setToolTip("Write the scenario straight into CMO's folder.")
+        explain_disabled(self.r_cmo, "Set the CMO folder in Settings first.")
+        self.r_dir.setToolTip("Write the scenario files to a folder you choose.")
+        self.r_zip.setToolTip("Pack the scenario files into one .zip you can share.")
         self.cmo_label = hint_label("")
         gl.addWidget(self.cmo_label)
         row = QHBoxLayout()
         self.dir_edit = QLineEdit(ctx.settings.export_dir)
         self.dir_edit.setPlaceholderText("Export folder")
         browse = QPushButton("Browse...")
+        browse.setToolTip("Choose the export folder.")
         browse.clicked.connect(self._browse)
         row.addWidget(self.dir_edit, 1)
         row.addWidget(browse)
@@ -83,11 +92,18 @@ class ExportPage(Page):
         self.clean.setChecked(True)
         gl.addWidget(self.backup)
         gl.addWidget(self.clean)
+        self.fix_label = QLabel("")
+        self.fix_label.setWordWrap(True)
+        self.fix_label.setStyleSheet("color: #f5a623;")
+        self.fix_label.setVisible(False)
+        gl.addWidget(self.fix_label)
         row = QHBoxLayout()
         exp = QPushButton("Export")
         exp.setProperty("primary", True)
+        exp.setToolTip("Write the scenario files using the choice above. Press Open folder afterwards to see them.")
         exp.clicked.connect(self._export)
         self.open_btn = QPushButton("Open folder")
+        self.open_btn.setToolTip("Open the export folder in Explorer.")
         self.open_btn.clicked.connect(self._open_folder)
         row.addWidget(exp)
         row.addWidget(self.open_btn)
@@ -104,6 +120,7 @@ class ExportPage(Page):
         self.steps.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
         gl.addWidget(self.steps)
         copy = QPushButton("Copy the console command")
+        copy.setToolTip("Copy the command to paste into CMO's Lua console.")
         copy.clicked.connect(lambda: QGuiApplication.clipboard().setText(
             f"ScenEdit_RunScript('/{lua_sq(self.project.meta.folder())}/Build_Scenario.lua')"))
         gl.addWidget(copy, 0, Qt.AlignmentFlag.AlignLeft)
@@ -119,6 +136,8 @@ class ExportPage(Page):
         fs = QSplitter(Qt.Orientation.Horizontal)
         self.files = QListWidget()
         self.files.currentItemChanged.connect(self._show_file)
+        attach_empty_hint(self.files, "Nothing built yet. Press Export to write the scenario files. This list "
+                                      "previews the files that will be written; if it stays empty, see Output.")
         fs.addWidget(self.files)
         self.viewer = CodeEditor("lua")
         self.viewer.setReadOnly(True)
@@ -155,6 +174,8 @@ class ExportPage(Page):
         issues = validate(p, self.ctx.db)
         e = sum(1 for i in issues if i.level == ERROR)
         w = sum(1 for i in issues if i.level == WARNING)
+        self.fix_label.setText(f"Fix {e} error{'' if e == 1 else 's'} first (see the Issues panel).")
+        self.fix_label.setVisible(e > 0)
         total = sum(u.count for u in p.units)
         self.summary.setText(
             f"<b>{p.meta.title}</b><br>{len(p.sides)} sides · {total} units ({len(p.units)} entries) · "

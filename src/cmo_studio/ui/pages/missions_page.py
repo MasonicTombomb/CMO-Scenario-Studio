@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (QCheckBox, QComboBox, QFormLayout, QGroupBox, QHBox
 from ...model.enums import MISSION_CLASS_LABELS, MISSION_CLASSES, MISSION_NEEDS_ZONE, MISSION_OPTIONS
 from ...model.project import Mission
 from ..intercept_form import InterceptForm
+from ..hints import attach_empty_hint, explain_disabled
 from ..widgets import IdCombo, IdListEditor, KeyValueTable, hint_label
 from .base import AppContext, Binder, Page
 
@@ -33,12 +34,22 @@ class MissionsPage(Page):
         ll.addWidget(self.side_filter)
         self.list = QListWidget()
         self.list.currentItemChanged.connect(self._pick)
+        attach_empty_hint(self.list, "No missions yet. Press New mission to add one, then choose its class, "
+                                     "area and assigned units. Needs at least one side.")
         ll.addWidget(self.list)
         row = QHBoxLayout()
-        for text, fn in (("New mission", self._new), ("Duplicate", self._dup), ("Delete", self._delete)):
-            b = QPushButton(text)
+        self.side_filter.setToolTip("Show only the missions of one side.")
+        self.new_btn, self.dup_btn, self.del_btn = (QPushButton(t) for t in
+                                                    ("New mission", "Duplicate", "Delete"))
+        for b, fn, tip in ((self.new_btn, self._new, "Add a mission for the side shown in the filter above "
+                                                     "(or the first side). Needs at least one side."),
+                           (self.dup_btn, self._dup, "Make a copy of the selected mission."),
+                           (self.del_btn, self._delete, "Delete the selected mission.")):
+            b.setToolTip(tip)
             b.clicked.connect(fn)
             row.addWidget(b)
+        for b in (self.dup_btn, self.del_btn):
+            explain_disabled(b, "Select or create a mission first.")
         ll.addLayout(row)
         split.addWidget(left)
 
@@ -105,7 +116,7 @@ class MissionsPage(Page):
         v.addWidget(g)
         g = QGroupBox("Other ScenEdit_SetMission fields")
         gv = QVBoxLayout(g)
-        self.extra = KeyValueTable("Field", "Value")
+        self.extra = KeyValueTable("Field", "Value", empty_text="No extra fields. Press Add only if you need an option not listed above.")
         self.extra.setMaximumHeight(130)
         self.extra.dataChanged.connect(self._extra)
         gv.addWidget(self.extra)
@@ -116,14 +127,14 @@ class MissionsPage(Page):
         row = QHBoxLayout()
         g = QGroupBox("Assigned units")
         gv = QVBoxLayout(g)
-        self.units = IdListEditor("Assign units")
+        self.units = IdListEditor("Assign units", empty_text="No units assigned. Press Add... to pick units of this side.")
         self.units.set_source(self._unit_choices)
         self.units.idsChanged.connect(lambda ids: self._set("units", ids))
         gv.addWidget(self.units)
         row.addWidget(g)
         self.tgt_box = QGroupBox("Strike targets")
         gv = QVBoxLayout(self.tgt_box)
-        self.targets = IdListEditor("Add targets")
+        self.targets = IdListEditor("Add targets", empty_text="No targets. Press Add... to pick enemy units to strike.")
         self.targets.set_source(self._target_choices)
         self.targets.idsChanged.connect(lambda ids: self._set("targets", ids))
         gv.addWidget(self.targets)
@@ -134,6 +145,19 @@ class MissionsPage(Page):
         self.notes.setMaximumHeight(70)
         v.addWidget(self.notes)
         v.addStretch()
+        for w, why in ((self.side, "Select or create a mission first."), (self.mclass, "Select or create a mission first."),
+                       (self.subtype, "This class has no types, or no mission is selected."),
+                       (self.zone, "Only some classes (patrol, strike, intercept and similar) use an area."),
+                       (self.pzone, "Only patrol missions have a prosecution area."),
+                       (self.dest, "Only ferry missions have a destination."),
+                       (self.units, "Select or create a mission first."),
+                       (self.targets, "Select or create a mission first."),
+                       (self.extra, "Select or create a mission first.")):
+            explain_disabled(w, why)
+        self.side.setToolTip("The side that owns this mission.")
+        self.mclass.setToolTip("What kind of mission this is.")
+        self.zone.setToolTip("The area the mission operates in.")
+        self.dest.setToolTip("The base the aircraft ferry to.")
         split.addWidget(scroll)
         split.setSizes([300, 800])
 
@@ -255,6 +279,8 @@ class MissionsPage(Page):
         self.side.set_items([(s.name, s.id) for s in p.sides], keep=False)
         self.b.load()
         enabled = m is not None
+        self.dup_btn.setEnabled(enabled)
+        self.del_btn.setEnabled(enabled)
         if not enabled:
             self.intercept.setVisible(False)
         for w in (self.name, self.side, self.mclass, self.subtype, self.zone, self.pzone, self.dest, self.units,
