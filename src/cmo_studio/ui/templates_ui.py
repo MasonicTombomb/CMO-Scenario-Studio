@@ -836,18 +836,16 @@ class TemplateLibraryDialog(QDialog):
             self._fill()
             self._touch()
 
-    def closeEvent(self, e):
+    def reject(self):
+        # Esc, the Close button and the window's X all arrive here (QDialog.closeEvent calls reject() itself).
+        # Do not route this through self.close(): the nested close is ignored and the dialog never hides.
         if self.dirty:
             r = QMessageBox.question(self, "Template library", "Save changes to your template library?",
                                      QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard |
                                      QMessageBox.StandardButton.Cancel)
             if r == QMessageBox.StandardButton.Cancel or (r == QMessageBox.StandardButton.Save and not self.save()):
-                e.ignore()
                 return
-        super().closeEvent(e)
-
-    def reject(self):
-        self.close()
+        super().reject()
 
 
 def save_units_as_template(ctx, unit_ids: list[str], parent=None) -> Optional[UnitTemplate]:

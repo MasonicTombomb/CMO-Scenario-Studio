@@ -568,18 +568,16 @@ class CallsignLibraryDialog(QDialog):
             self._fill_countries()
             self._touch()
 
-    def closeEvent(self, e):
+    def reject(self):
+        # Esc, the Close button and the window's X all arrive here (QDialog.closeEvent calls reject() itself).
+        # Do not route this through self.close(): the nested close is ignored and the dialog never hides.
         if self.dirty:
             r = QMessageBox.question(self, "Callsign library", "Save changes to your callsign library?",
                                      QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard |
                                      QMessageBox.StandardButton.Cancel)
             if r == QMessageBox.StandardButton.Cancel or (r == QMessageBox.StandardButton.Save and not self.save()):
-                e.ignore()
                 return
-        super().closeEvent(e)
-
-    def reject(self):
-        self.close()
+        super().reject()
 
 
 __all__ = ["CallsignAssignDialog", "CallsignLibraryDialog", "library_path"]
