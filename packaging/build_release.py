@@ -92,6 +92,8 @@ def build() -> Path:
     ex = out / "examples"
     ex.mkdir(exist_ok=True)
     for p in (ROOT / "examples").glob("*.cmoproj"):
+        if p.stem == "Damage check":      # a developer's in-game check, not an example
+            continue
         shutil.copy2(p, ex / p.name)
     shutil.copytree(ROOT / "examples" / "output", ex / "output", dirs_exist_ok=True)
     (out / "README.txt").write_text(

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.14.0 — 2026-12-31
 
 - **Order of battle tree:** organise each side as Fleet, Task group, Squadron and so on (*ORBAT tree* tab).
 - **Intelligence picture:** record what each side knows about the others, with confidence and false reports
