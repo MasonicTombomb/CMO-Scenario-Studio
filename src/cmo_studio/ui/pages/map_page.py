@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sqlite3
 from typing import Optional
 
 from PySide6.QtCore import Qt
@@ -176,7 +177,26 @@ class MapPage(Page):
         self._tile_source(self.tile_combo.currentText())
         self.map.viewpoint = self.current_side
         self.side_combo.currentIndexChanged.connect(lambda *_: self.map.update())
+        self._kinds: dict[tuple, tuple[str, str]] = {}    # painting is frequent: one database lookup per type
+        self.map.unit_kind = self._unit_kind
+        ctx.dbm.changed.connect(self._kinds_changed)
         self.apply_symbology()
+
+    def _unit_kind(self, u) -> tuple[str, str]:
+        if self.ctx.db is None:
+            return "", ""
+        key = (u.type, u.dbid)
+        if key not in self._kinds:
+            try:
+                e = self.ctx.db.get(u.type, u.dbid)
+            except (sqlite3.Error, ValueError, TypeError):
+                e = None
+            self._kinds[key] = (e.category, e.subtype) if e else ("", "")
+        return self._kinds[key]
+
+    def _kinds_changed(self) -> None:
+        self._kinds.clear()
+        self.map.update()
 
     def apply_symbology(self) -> None:
         """Draw unit markers the way the Settings say: side-coloured shapes or NATO / APP-6 style frames."""

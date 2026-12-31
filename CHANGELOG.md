@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **NATO map symbols now show what each unit is**, from its database category and type: APP-6 style icons for ground
+  units and air defence (including riflemen and combat swimmers), role letters for aircraft, hull codes for ships,
+  echelon and installation marks. NATO markers are larger. All are listed in `docs/NATO-symbols.pdf`.
+- **Fixed:** the yellow (unknown) NATO frames had holes in the middle.
+
 ## 1.13.1 — 2026-12-31
 
 A licensing release. **There is no change you will notice:** your projects, exported scenarios and settings work exactly as

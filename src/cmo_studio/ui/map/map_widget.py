@@ -18,6 +18,7 @@ from PySide6.QtWidgets import QWidget
 from ...geo import TILE, bearing_deg, distance_km, from_world, to_world, world_size
 from ...model.project import Project
 from . import symbols
+from ...model import symbology
 from .tiles import TileCache
 
 
@@ -67,6 +68,7 @@ class MapWidget(QWidget):
         self.hidden_sides: set[str] = set()
         self.show_labels = True
         self.symbology = "studio"       # "studio" (side-coloured shapes) or "nato" (APP-6 style frames)
+        self.unit_kind = lambda u: ("", "")     # -> (database category, type) of a unit, for its NATO mark
         self.viewpoint = lambda: ""      # side id the map is viewed as: sets friendly / hostile in NATO symbols
         self.show_zones = True
         self.show_rps = True
@@ -399,23 +401,16 @@ class MapWidget(QWidget):
 
     def _paint_nato_unit(self, p: QPainter, u, q: QPointF, size: float, sel: bool) -> None:
         aff = symbols.affiliation(self.project, u.side, self.viewpoint())
-        dim = symbols.dimension(u.type)
-        s = size * 1.3
+        mark = symbology.resolve(u.type, *self.unit_kind(u), u.db_name)
         fill = QColor(symbols.FILL[aff])
         if u.reserve:
             fill.setAlpha(110)
-        p.save()
-        p.translate(q)
-        p.setBrush(QBrush(fill))
         pen = QPen(QColor("#ffffff") if sel else QColor("#000000"), 2.4 if sel else 1.4)
         if u.reserve:
             pen.setStyle(Qt.PenStyle.DashLine)
-        p.setPen(pen)
-        p.drawPath(symbols.frame_path(aff, dim, s))
-        if dim == symbols.AIR:
-            p.setBrush(Qt.BrushStyle.NoBrush)
-            p.setPen(QPen(QColor("#000000"), 1.3))
-            p.drawPath(symbols.aircraft_glyph(s))
+        p.save()
+        p.translate(q)
+        symbols.draw_symbol(p, mark, aff, size * 1.7, fill, pen)
         p.restore()
 
     def _paint_units(self, p: QPainter) -> None:
@@ -444,7 +439,8 @@ class MapWidget(QWidget):
             if u.id in self.multi:
                 p.setPen(QPen(QColor("#ffd166"), 2))
                 p.setBrush(Qt.BrushStyle.NoBrush)
-                p.drawEllipse(q, 12, 12)
+                ring = 19 if self.symbology == "nato" else 12
+                p.drawEllipse(q, ring, ring)
             size = 8 if sel else 6.5
             if self.symbology == "nato":
                 self._paint_nato_unit(p, u, q, size, sel)
@@ -455,14 +451,15 @@ class MapWidget(QWidget):
                 p.setBrush(QBrush(QColor("#111111")))
                 p.setPen(QPen(col, 1))
                 w = 7 + 6 * len(badge)
-                p.drawRoundedRect(QRectF(q.x() + 6, q.y() - 15, w, 12), 5, 5)
+                bx, by = (11, 23) if self.symbology == "nato" else (6, 15)     # clear of the bigger frame
+                p.drawRoundedRect(QRectF(q.x() + bx, q.y() - by, w, 12), 5, 5)
                 p.setPen(QColor("#ffffff"))
-                p.drawText(QRectF(q.x() + 6, q.y() - 15, w, 12), Qt.AlignmentFlag.AlignCenter, badge)
+                p.drawText(QRectF(q.x() + bx, q.y() - by, w, 12), Qt.AlignmentFlag.AlignCenter, badge)
             if u.count > 1:
                 p.setPen(QColor("#ffffff"))
                 p.drawText(QPointF(q.x() - 4, q.y() + 18), f"x{u.count}")
             if self.show_labels and (self.zoom >= 7 or sel):
-                self._label(p, QPointF(q.x() + 10, q.y() + 4), u.name, col)
+                self._label(p, QPointF(q.x() + (18 if self.symbology == "nato" else 10), q.y() + 4), u.name, col)
 
     def _label(self, p: QPainter, at: QPointF, text: str, col: QColor, center: bool = False) -> None:
         fm = p.fontMetrics()
@@ -636,7 +633,7 @@ class MapWidget(QWidget):
             for i, (a, b) in enumerate(sel_zone.points):
                 if (self.to_screen(a, b) - pos).manhattanLength() < HIT_PX:
                     return "vertex", sel_zone.id, i
-        best, best_d = ("", "", -1), HIT_PX * 1.0
+        best, best_d = ("", "", -1), HIT_PX * (1.6 if self.symbology == "nato" else 1.0)   # bigger frames
         for u in self.project.units:
             if u.host or not self._visible(u.side):
                 continue

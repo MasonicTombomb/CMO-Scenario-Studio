@@ -1,0 +1,428 @@
+Aircraft	Airship	Aerostat
+Aircraft	Airship	Blimp
+Aircraft	Amphibian	Anti-Submarine Warfare (ASW)
+Aircraft	Amphibian	Naval Utility
+Aircraft	Amphibian	Search And Rescue (SAR)
+Aircraft	Amphibian	Tanker (Air Refueling)
+Aircraft	Amphibian	Transport
+Aircraft	Amphibian	Utility
+Aircraft	Fixed Wing	Airborne Command Post (ACP)
+Aircraft	Fixed Wing	Airborne Early Warning (AEW)
+Aircraft	Fixed Wing	Airborne Laser Platform
+Aircraft	Fixed Wing	Anti-Submarine Warfare (ASW)
+Aircraft	Fixed Wing	Area Surveillance
+Aircraft	Fixed Wing	Attack
+Aircraft	Fixed Wing	Bomber
+Aircraft	Fixed Wing	Cargo
+Aircraft	Fixed Wing	Civilian
+Aircraft	Fixed Wing	Commercial
+Aircraft	Fixed Wing	Electronic Intelligence (ELINT)
+Aircraft	Fixed Wing	Electronic Warfare
+Aircraft	Fixed Wing	Fighter
+Aircraft	Fixed Wing	Forward Observer
+Aircraft	Fixed Wing	Maritime Patrol Aircraft (MPA)
+Aircraft	Fixed Wing	Multirole (Fighter/Attack)
+Aircraft	Fixed Wing	Naval Utility
+Aircraft	Fixed Wing	Recon
+Aircraft	Fixed Wing	Search And Rescue (SAR)
+Aircraft	Fixed Wing	Signals Intelligence (SIGINT)
+Aircraft	Fixed Wing	Tanker (Air Refueling)
+Aircraft	Fixed Wing	Target Drone
+Aircraft	Fixed Wing	Target Towing
+Aircraft	Fixed Wing	Trainer
+Aircraft	Fixed Wing	Transport
+Aircraft	Fixed Wing	Unmanned Aerial Vehicle (UAV)
+Aircraft	Fixed Wing	Unmanned Combat Aerial Vehicle (UCAV)
+Aircraft	Fixed Wing	Utility
+Aircraft	Fixed Wing	Wild Weasel
+Aircraft	Fixed Wing, Carrier Capable	Airborne Early Warning (AEW)
+Aircraft	Fixed Wing, Carrier Capable	Anti-Submarine Warfare (ASW)
+Aircraft	Fixed Wing, Carrier Capable	Attack
+Aircraft	Fixed Wing, Carrier Capable	Electronic Intelligence (ELINT)
+Aircraft	Fixed Wing, Carrier Capable	Electronic Warfare
+Aircraft	Fixed Wing, Carrier Capable	Fighter
+Aircraft	Fixed Wing, Carrier Capable	Maritime Patrol Aircraft (MPA)
+Aircraft	Fixed Wing, Carrier Capable	Multirole (Fighter/Attack)
+Aircraft	Fixed Wing, Carrier Capable	Recon
+Aircraft	Fixed Wing, Carrier Capable	Tanker (Air Refueling)
+Aircraft	Fixed Wing, Carrier Capable	Trainer
+Aircraft	Fixed Wing, Carrier Capable	Transport
+Aircraft	Fixed Wing, Carrier Capable	Unmanned Aerial Vehicle (UAV)
+Aircraft	Fixed Wing, Carrier Capable	Unmanned Combat Aerial Vehicle (UCAV)
+Aircraft	Helicopter	Airborne Command Post (ACP)
+Aircraft	Helicopter	Airborne Early Warning (AEW)
+Aircraft	Helicopter	Anti-Submarine Warfare (ASW)
+Aircraft	Helicopter	Area Surveillance
+Aircraft	Helicopter	Attack
+Aircraft	Helicopter	Cargo
+Aircraft	Helicopter	Civilian
+Aircraft	Helicopter	Commercial
+Aircraft	Helicopter	Electronic Warfare
+Aircraft	Helicopter	Forward Observer
+Aircraft	Helicopter	Maritime Patrol Aircraft (MPA)
+Aircraft	Helicopter	Mine Sweeper (MCM)
+Aircraft	Helicopter	Naval Utility
+Aircraft	Helicopter	Recon
+Aircraft	Helicopter	Search And Rescue (SAR)
+Aircraft	Helicopter	Trainer
+Aircraft	Helicopter	Transport
+Aircraft	Helicopter	Unmanned Aerial Vehicle (UAV)
+Aircraft	Helicopter	Unmanned Combat Aerial Vehicle (UCAV)
+Aircraft	Helicopter	Utility
+Aircraft	Seaplane	Maritime Patrol Aircraft (MPA)
+Aircraft	Seaplane	Tanker (Air Refueling)
+Aircraft	Tiltrotor	Airborne Early Warning (AEW)
+Aircraft	Tiltrotor	Anti-Submarine Warfare (ASW)
+Aircraft	Tiltrotor	Transport
+Aircraft	Tiltrotor	Unmanned Aerial Vehicle (UAV)
+Facility	Aerostat Mooring	None
+Facility	Aerostat Mooring	Radar
+Facility	Air Base	None
+Facility	Building (Bunker)	Ammo
+Facility	Building (Bunker)	Fuel
+Facility	Building (Bunker)	None
+Facility	Building (Bunker)	SAM
+Facility	Building (Bunker)	SSM
+Facility	Building (Reveted)	Ammo
+Facility	Building (Reveted)	None
+Facility	Building (Reveted)	Radar
+Facility	Building (Reveted)	SAM
+Facility	Building (Reveted)	Wheeled Rocket Artillery
+Facility	Building (Surface)	AAA
+Facility	Building (Surface)	Ammo
+Facility	Building (Surface)	Fuel
+Facility	Building (Surface)	None
+Facility	Building (Surface)	Radar
+Facility	Building (Surface)	SAM
+Facility	Building (Surface)	SSM
+Facility	Building (Underground)	Ammo
+Facility	Building (Underground)	Fuel
+Facility	Building (Underground)	None
+Facility	Mobile Personnel	Airborne
+Facility	Mobile Personnel	Anti Tank
+Facility	Mobile Personnel	Artillery
+Facility	Mobile Personnel	Infantry
+Facility	Mobile Personnel	Marines
+Facility	Mobile Personnel	Mortar
+Facility	Mobile Personnel	None
+Facility	Mobile Personnel	Radar
+Facility	Mobile Personnel	Recon
+Facility	Mobile Personnel	SAM
+Facility	Mobile Personnel	SSM
+Facility	Mobile Personnel	Special Forces
+Facility	Mobile Vehicle(s)	AAA
+Facility	Mobile Vehicle(s)	Anti Tank
+Facility	Mobile Vehicle(s)	Armored
+Facility	Mobile Vehicle(s)	Artillery
+Facility	Mobile Vehicle(s)	Infantry
+Facility	Mobile Vehicle(s)	Mechanized
+Facility	Mobile Vehicle(s)	Mechanized Wheeled
+Facility	Mobile Vehicle(s)	Mortar
+Facility	Mobile Vehicle(s)	Motorized
+Facility	Mobile Vehicle(s)	None
+Facility	Mobile Vehicle(s)	Radar
+Facility	Mobile Vehicle(s)	SAM
+Facility	Mobile Vehicle(s)	SSM
+Facility	Mobile Vehicle(s)	Self Propelled Artillery
+Facility	Mobile Vehicle(s)	Supply
+Facility	Mobile Vehicle(s)	Towed Artillery
+Facility	Mobile Vehicle(s)	Tracked Rocket Artillery
+Facility	Mobile Vehicle(s)	Wheeled Rocket Artillery
+Facility	Mobile Vehicle(s) - Tracked	AAA
+Facility	Mobile Vehicle(s) - Tracked	Armored
+Facility	Mobile Vehicle(s) - Tracked	Mechanized
+Facility	Mobile Vehicle(s) - Tracked	None
+Facility	Mobile Vehicle(s) - Tracked	Radar
+Facility	Mobile Vehicle(s) - Tracked	SAM
+Facility	Mobile Vehicle(s) - Tracked	Tracked Rocket Artillery
+Facility	Mobile Vehicle(s) - Wheeled	AAA
+Facility	Mobile Vehicle(s) - Wheeled	Anti Tank
+Facility	Mobile Vehicle(s) - Wheeled	Mortar
+Facility	Mobile Vehicle(s) - Wheeled	None
+Facility	Mobile Vehicle(s) - Wheeled	Radar
+Facility	Mobile Vehicle(s) - Wheeled	Recon
+Facility	Mobile Vehicle(s) - Wheeled	SAM
+Facility	Mobile Vehicle(s) - Wheeled	SSM
+Facility	Mobile Vehicle(s) - Wheeled	Self Propelled Artillery
+Facility	Mobile Vehicle(s) - Wheeled	Towed Artillery
+Facility	Mobile Vehicle(s) - Wheeled	Wheeled Rocket Artillery
+Facility	Runway	None
+Facility	Runway Access Point	None
+Facility	Runway-Grade Taxiway	None
+Facility	Structure (Open)	AAA
+Facility	Structure (Open)	Ammo
+Facility	Structure (Open)	None
+Facility	Structure (Open)	Radar
+Facility	Structure (Open)	SAM
+Facility	Structure (Open)	SSM
+Facility	Structure (Reveted)	Ammo
+Facility	Structure (Reveted)	Artillery
+Facility	Structure (Reveted)	Electronic Warfare
+Facility	Structure (Reveted)	None
+Facility	Structure (Reveted)	SSM
+Facility	Surface (Flat) & Underground	None
+Facility	Surface (Flat) & Underground	SAM
+Facility	Surface (Flat) & Underground	SSM
+Facility	Underwater	None
+Facility	Water (Surface)	None
+GroundUnit	AAA	
+GroundUnit	Amphibious Recon	
+GroundUnit	Anti Tank	
+GroundUnit	Armor	
+GroundUnit	Armor Recon	
+GroundUnit	Artillery	
+GroundUnit	Engineer	
+GroundUnit	Headquarters	
+GroundUnit	Infantry	
+GroundUnit	Mech Airborne	
+GroundUnit	Mech Infantry	
+GroundUnit	Mech Wheeled	
+GroundUnit	Mortar	
+GroundUnit	Motorized Infantry	
+GroundUnit	Radar	
+GroundUnit	Recon	
+GroundUnit	SAM	
+GroundUnit	SSM	
+GroundUnit	Self-Propelled Artillery	
+GroundUnit	Supply	
+GroundUnit	Surveillance	
+GroundUnit	Towed Artillery	
+GroundUnit	Tracked Rocket Artillery	
+GroundUnit	Wheeled Rocket Artillery	
+Satellite	Geo-Stationary	Communications
+Satellite	Geo-Stationary	ELINT
+Satellite	Geo-Stationary	IMGSAT
+Satellite	Geo-Stationary	MASINT
+Satellite	None	Communications
+Satellite	None	ELINT
+Satellite	None	EORSAT
+Satellite	None	IMGSAT
+Satellite	None	MASINT
+Satellite	None	NOSS
+Satellite	None	None
+Satellite	None	RORSAT
+Satellite	None	SIGINT
+Satellite	Something Else	None
+Satellite	Unmanned Test Vehicle	Reusable Test Vehicle
+Ship	Amphibious	A - Auxiliary 
+Ship	Amphibious	AFS - Combat Stores Ship
+Ship	Amphibious	AGF - Fleet Flagship 
+Ship	Amphibious	AGS - Surveying Ship 
+Ship	Amphibious	AKR - Roll-on/Roll-off Cargo Ship
+Ship	Amphibious	APA - Attack Personnel Transport Ship 
+Ship	Amphibious	APD - Troop Transport (High Speed) 
+Ship	Amphibious	EPF - Expeditionary Fast Transport
+Ship	Amphibious	LCAC - Air Cushion Landing Craft
+Ship	Amphibious	LCC - Amphibious Command Vessel
+Ship	Amphibious	LCI - Landing Craft, Infantry
+Ship	Amphibious	LCM - Mechanized Landing Craft
+Ship	Amphibious	LCP - Personnel Landing Craft
+Ship	Amphibious	LCPA - Personnel Landing Craft, Air-Cushioned
+Ship	Amphibious	LCT - Tank Landing Craft
+Ship	Amphibious	LCU - Utility Landing Craft
+Ship	Amphibious	LCVP - Vehicle and Personnel Landing Craft
+Ship	Amphibious	LKA - Amphibious Cargo Vessel
+Ship	Amphibious	LPD - Amphibious Transport Dock Vessel
+Ship	Amphibious	LSD - Dock Landing Ship 
+Ship	Amphibious	LSL - Landing Ship Logistics
+Ship	Amphibious	LSM - Medium Landing Ship
+Ship	Amphibious	LST - Tank Landing Ship
+Ship	Amphibious	LSU - Utility Landing Ship 
+Ship	Amphibious	LSV - Vehicle Landing Ship 
+Ship	Amphibious	ML - Minelayer 
+Ship	Amphibious	PB - Patrol Boat
+Ship	Amphibious	PC - Coastal Patrol Boat
+Ship	Amphibious	Small Watercraft
+Ship	Auxiliary	A - Auxiliary 
+Ship	Auxiliary	AD - Destroyer Tender
+Ship	Auxiliary	AE - Ammunition Ship 
+Ship	Auxiliary	AF - Refrigerated Stores Ship 
+Ship	Auxiliary	AFS - Combat Stores Ship
+Ship	Auxiliary	AG - Generic Auxiliary
+Ship	Auxiliary	AGB - Icebreaker
+Ship	Auxiliary	AGI - Intelligence Gathering Ship 
+Ship	Auxiliary	AGL - Buoy Tender
+Ship	Auxiliary	AGM - Missile Range Instrumentation Ship
+Ship	Auxiliary	AGOR - Oceanographic Research Ship 
+Ship	Auxiliary	AGOS - Ocean Surveillance Ship 
+Ship	Auxiliary	AGR - Radar Picket Ship (converted cargo ship) 
+Ship	Auxiliary	AGS - Surveying Ship 
+Ship	Auxiliary	AH - Hospital Ship
+Ship	Auxiliary	AK - Cargo Ship 
+Ship	Auxiliary	AKE - Dry Cargo Ship 
+Ship	Auxiliary	AKR - Roll-on/Roll-off Cargo Ship
+Ship	Auxiliary	AKS - General Stores Ship 
+Ship	Auxiliary	AO - Fleet Oiler 
+Ship	Auxiliary	AOE - Fast Combat Support Ship 
+Ship	Auxiliary	AOL - Small Oiler 
+Ship	Auxiliary	AOR - Replenishment Oiler 
+Ship	Auxiliary	AOT - Transport Oiler
+Ship	Auxiliary	AP - Personnel Transport Ship
+Ship	Auxiliary	APB/APL - Accomodation Ship
+Ship	Auxiliary	APD - Troop Transport (High Speed) 
+Ship	Auxiliary	AR - Repair Ship 
+Ship	Auxiliary	AS - Submarine Tender
+Ship	Auxiliary	ASR - Submarine Rescue Ship
+Ship	Auxiliary	ATA - Auxiliary Ocean Tug 
+Ship	Auxiliary	ATS - Salvage Tug 
+Ship	Auxiliary	AV - Seaplane Tender
+Ship	Auxiliary	AX - Training Vessel
+Ship	Auxiliary	DSV - Diving Support Vessel / Deep Submergence Vehicle
+Ship	Auxiliary	DTV - Diving Tender
+Ship	Auxiliary	EPF - Expeditionary Fast Transport
+Ship	Auxiliary	ESB - Expeditionary Mobile Base
+Ship	Auxiliary	ESD - Expeditionary Transfer Dock
+Ship	Auxiliary	GPV - General Purpose Vessel
+Ship	Auxiliary	LCC - Amphibious Command Vessel
+Ship	Auxiliary	LPD - Amphibious Transport Dock Vessel
+Ship	Auxiliary	LSDV - Saboteur Infiltration Craft
+Ship	Auxiliary	LST - Tank Landing Ship
+Ship	Auxiliary	LSV - Vehicle Landing Ship 
+Ship	Auxiliary	MCDV - Maritime Coastal Defense Vessel
+Ship	Auxiliary	MCM - Mine Countermeasures Ship 
+Ship	Auxiliary	MSC - Coastal Minesweeper 
+Ship	Auxiliary	MSI - Inshore Minesweeper 
+Ship	Auxiliary	MST - Minesweeper Tender
+Ship	Auxiliary	Merchant
+Ship	Auxiliary	OPV - Offshore Patrol Vessel
+Ship	Auxiliary	PB - Patrol Boat
+Ship	Auxiliary	PC - Coastal Patrol Boat
+Ship	Auxiliary	Platform
+Ship	Auxiliary	Small Watercraft
+Ship	Auxiliary	Special (Land Unit/Satellite)
+Ship	Auxiliary	T-AGOS - MSC Ocean Surveillance Ship
+Ship	Auxiliary	T-AH  - MSC Hospital Ship
+Ship	Auxiliary	T-AK - Cargo Ship
+Ship	Auxiliary	T-AKE - MSC Dry Cargo Ship
+Ship	Auxiliary	T-AKR - MSC Roll-on/Roll-off Cargo Ship
+Ship	Auxiliary	T-AO - MSC Fleet Oiler
+Ship	Auxiliary	WPB - Coast Guard Patrol Boat
+Ship	Auxiliary	YAG - Miscellaneous Service Craft
+Ship	Auxiliary	YRT - Torpedo Retriever
+Ship	Carrier (Aviation Ship)	AVT - Training Carrier
+Ship	Carrier (Aviation Ship)	CGH - Guided Missile Helicopter Cruiser
+Ship	Carrier (Aviation Ship)	CV - Aircraft Carrier
+Ship	Carrier (Aviation Ship)	CVA - Attack Carrier
+Ship	Carrier (Aviation Ship)	CVGH - Guided Missile Helicopter Carrier
+Ship	Carrier (Aviation Ship)	CVH - Helicopter Carrier
+Ship	Carrier (Aviation Ship)	CVM - Cruiser Voler Multipurpose
+Ship	Carrier (Aviation Ship)	CVN - Nuclear Powered Aircraft Carrier
+Ship	Carrier (Aviation Ship)	CVS - Anti-Submarine Aircraft Carrier
+Ship	Carrier (Aviation Ship)	DDH - Helicopter Destroyer
+Ship	Carrier (Aviation Ship)	LHA - Amphibious Assault Ship, General Purpose
+Ship	Carrier (Aviation Ship)	LHD - Amphibious Assault Ship, Multi-Purpose
+Ship	Carrier (Aviation Ship)	LPD - Amphibious Transport Dock Vessel
+Ship	Carrier (Aviation Ship)	LPH - Amphibious Assault Helicopter Carrier
+Ship	Carrier (Aviation Ship)	MCM - Mine Countermeasures Ship 
+Ship	Civilian	AGS - Surveying Ship 
+Ship	Civilian	Civilian
+Ship	Civilian	Platform
+Ship	Civilian	Small Watercraft
+Ship	Merchant	AFS - Combat Stores Ship
+Ship	Merchant	AGB - Icebreaker
+Ship	Merchant	AOR - Replenishment Oiler 
+Ship	Merchant	Civilian
+Ship	Merchant	ESD - Expeditionary Transfer Dock
+Ship	Merchant	Merchant
+Ship	Merchant	Platform
+Ship	Mobile Offshore Base (Aviation Capable)	ESB - Expeditionary Mobile Base
+Ship	Mobile Offshore Base (Aviation Capable)	Mobile Offshore Base (MOB)
+Ship	None	Civilian
+Ship	None	NGS Buoy
+Ship	None	Platform
+Ship	Surface Combatant	AG - Generic Auxiliary
+Ship	Surface Combatant	AGB - Icebreaker
+Ship	Surface Combatant	AGF - Fleet Flagship
+Ship	Surface Combatant	AGI - Intelligence Gathering Ship 
+Ship	Surface Combatant	AGL - Buoy Tender
+Ship	Surface Combatant	AGOR - Oceanographic Research Ship 
+Ship	Surface Combatant	AGR - Radar Picket Ship (converted cargo ship) 
+Ship	Surface Combatant	AKE - Dry Cargo Ship 
+Ship	Surface Combatant	AOE - Fast Combat Support Ship 
+Ship	Surface Combatant	APD - Troop Transport (High Speed) 
+Ship	Surface Combatant	ARC - Cable Layer
+Ship	Surface Combatant	ASR - Submarine Rescue Ship
+Ship	Surface Combatant	ATA - Auxiliary Ocean Tug 
+Ship	Surface Combatant	ATLS - Drone Launch Ship
+Ship	Surface Combatant	AX - Training Vessel
+Ship	Surface Combatant	BB - Battleship
+Ship	Surface Combatant	BBG - Guided Missile Battleship 
+Ship	Surface Combatant	BCGN - Nuclear Powered Guided Missile Battle Cruiser
+Ship	Surface Combatant	CA - Heavy Cruiser
+Ship	Surface Combatant	CG - Guided Missile Cruiser
+Ship	Surface Combatant	CGH - Guided Missile Helicopter Cruiser
+Ship	Surface Combatant	CGN - Nuclear Powered Guided Missile Cruiser
+Ship	Surface Combatant	CL - Light Cruiser
+Ship	Surface Combatant	CLC - Light Command Cruiser
+Ship	Surface Combatant	CLH - Light Helicopter Cruiser
+Ship	Surface Combatant	DD - Destroyer
+Ship	Surface Combatant	DDG - Guided Missile Destroyer
+Ship	Surface Combatant	DDH - Helicopter Destroyer
+Ship	Surface Combatant	DDK - ASW Submarine Killer Destroyer
+Ship	Surface Combatant	DE - Destroyer Escort
+Ship	Surface Combatant	DL - Destroyer
+Ship	Surface Combatant	DTV - Diving Tender
+Ship	Surface Combatant	FF - Frigate
+Ship	Surface Combatant	FFG - Guided Missile Frigate
+Ship	Surface Combatant	FFL - Corvette
+Ship	Surface Combatant	LCP - Personnel Landing Craft
+Ship	Surface Combatant	LCPA - Personnel Landing Craft, Air-Cushioned
+Ship	Surface Combatant	LCS - Littoral Combat Ship
+Ship	Surface Combatant	LCU - Utility Landing Craft
+Ship	Surface Combatant	LHA - Amphibious Assault Ship, General Purpose
+Ship	Surface Combatant	LPD - Amphibious Transport Dock Vessel
+Ship	Surface Combatant	LST - Tank Landing Ship
+Ship	Surface Combatant	MCD - Mine Countermeasures Drone 
+Ship	Surface Combatant	MCM - Mine Countermeasures Ship 
+Ship	Surface Combatant	MCS - Mine Countermeasures Support Ship 
+Ship	Surface Combatant	MHC - Coastal Minehunter 
+Ship	Surface Combatant	MHI - Mine Hunter Inshore
+Ship	Surface Combatant	ML - Minelayer 
+Ship	Surface Combatant	MM - Controlled Minefield Tender
+Ship	Surface Combatant	MSC - Coastal Minesweeper 
+Ship	Surface Combatant	MSF - Steel Hull Fleet Minesweeper 
+Ship	Surface Combatant	MSI - Inshore Minesweeper 
+Ship	Surface Combatant	MSO - Ocean Minesweeper 
+Ship	Surface Combatant	MST - Minesweeper Tender
+Ship	Surface Combatant	MTB - Motor Torpedo Boat
+Ship	Surface Combatant	OPV - Offshore Patrol Vessel
+Ship	Surface Combatant	PB - Patrol Boat
+Ship	Surface Combatant	PC - Coastal Patrol Boat
+Ship	Surface Combatant	PC - Submarine Chaser
+Ship	Surface Combatant	PCF - Fast Patrol Craft
+Ship	Surface Combatant	PCFG - Fast Guided Missile Patrol Craft
+Ship	Surface Combatant	PF - Patrol Frigate
+Ship	Surface Combatant	PG - Corvette 
+Ship	Surface Combatant	PG - Patrol Gunboat
+Ship	Surface Combatant	PGM - Missile Gunboat
+Ship	Surface Combatant	PHM - Missile Hydrofoil 
+Ship	Surface Combatant	PHT - Hydrofoil Torpedo Boat 
+Ship	Surface Combatant	PT - Patrol Torpedo Boat
+Ship	Surface Combatant	Platform
+Ship	Surface Combatant	Small Watercraft
+Ship	Surface Combatant	USV - Unmanned Surface Vessel
+Ship	Surface Combatant	WHEC - Coast Guard High Endurance Cutter
+Ship	Surface Combatant	WMEC - Coast Guard Medium Endurance Cutter
+Ship	Surface Combatant	WMSM - Maritime Security Cutter, Medium
+Ship	Surface Combatant	WPB - Coast Guard Patrol Boat
+Ship	Surface Combatant	WPG - Coast Guard Patrol Gunboat
+Ship	Surface Combatant (Aviation Capable)	AFS - Combat Stores Ship
+Ship	Surface Combatant (Aviation Capable)	BB - Battleship
+Ship	Surface Combatant (Aviation Capable)	GPV - General Purpose Vessel
+Ship	Surface Combatant (Aviation Capable)	Merchant
+Submarine	Biologics	Biologics
+Submarine	False Target	False Target
+Submarine	Submarine	AGSS - Auxilary/Experimental Submarine 
+Submarine	Submarine	ATSS - Auxiliary Training Submarine
+Submarine	Submarine	ROV - Remotely Operated Vehicle
+Submarine	Submarine	SDV - Swimmer Delivery Vehicle
+Submarine	Submarine	SS - Attack/Fleet Submarine 
+Submarine	Submarine	SSB - Ballistic Missile Submarine
+Submarine	Submarine	SSBN - Nuclear Powered Ballistic Missile Submarine
+Submarine	Submarine	SSG - Guided Missile Attack Submarine
+Submarine	Submarine	SSGN - Nuclear Powered Guided Missile Attack Submarine
+Submarine	Submarine	SSK - Hunter-Killer Submarine 
+Submarine	Submarine	SSM - Midget Submarine 
+Submarine	Submarine	SSN - Nuclear Powered Attack Submarine
+Submarine	Submarine	UUV - Unmanned Underwater Vehicle
+Submarine	Submarine	Unmanned Underwater Glider

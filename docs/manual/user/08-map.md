@@ -102,9 +102,21 @@ The table describes the default *Studio colours* markers. In **Settings > Map sy
 Blue is your own side, red is hostile, green is neutral and yellow is unknown. These come from the side postures
 (Chapter 7), as seen from the side chosen in **New objects on**: change that box and the colours follow. The shape of
 the frame shows where the unit operates: a dome for air, a bowl for submarines, a circle (or diamond, square, clover)
-for surface ships, and a rectangle (or diamond, square, clover) for ground units and bases. Aircraft also carry a
-small plane. Only the frame and the aircraft mark are drawn, not the full APP-6 icon set. The setting changes how the
-map looks and nothing else: it is not saved in the project or the export.
+for surface ships, and a rectangle (or diamond, square, clover) for ground units and bases.
+
+Inside the frame is the unit's symbol, taken from the database category and type of the unit you placed:
+
+- **Ground units and bases** show APP-6 style icons: infantry (crossed lines), armour (oval), mechanised (both), recon
+  (one diagonal), artillery (dot), mortar, rocket artillery, anti-tank, air defence, missile, radar, engineer and
+  supply. Riflemen, machine gunners and combat swimmers have their own icons, told apart by class name.
+- **Aircraft** show role letters (**F** fighter, **F/A** multirole, **AS** area surveillance and so on). Helicopters and
+  tiltrotors show a rotor above the letter.
+- **Ships and submarines** show the hull code of their database type (**DDG**, **FFG**, **SSN**).
+- **Fixed sites** carry a black bar on top, and letters such as **AB** (airfield), **PORT** or **BRG** (bridge).
+- **Formations** carry dots, bars or a cross above the frame for section up to division.
+
+Every symbol is listed in `docs/NATO-symbols.pdf` in the studio's source repository. With no database loaded, the class name alone is used. The setting
+changes how the map looks and nothing else: it is not saved in the project or the export.
 
 | You see | It is |
 | --- | --- |

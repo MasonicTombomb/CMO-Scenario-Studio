@@ -73,6 +73,25 @@ def test_every_frame_is_drawable_and_centred(app, aff, dim):
         assert r.center().y() > -0.5
 
 
+def test_unit_type_is_looked_up_once(window):
+    from types import SimpleNamespace
+    calls = []
+
+    def get(utype, dbid):
+        calls.append(dbid)
+        return SimpleNamespace(category="Fixed Wing", subtype="Fighter")
+
+    page = window.map_page
+    window.ctx.dbm.db = SimpleNamespace(get=get, path=Path("x.db3"), close=lambda: None)
+    u = SimpleNamespace(type="Aircraft", dbid=7)
+    assert page.map.unit_kind(u) == page.map.unit_kind(u) == ("Fixed Wing", "Fighter")
+    assert calls == [7]
+    page.map.unit_kind(SimpleNamespace(type="Ship", dbid=7))
+    assert calls == [7, 7]
+    window.ctx.dbm.db = None
+    assert page.map.unit_kind(u) == ("", "")
+
+
 # ------------------------------------------------------------------ setting
 def test_symbology_setting_defaults_and_rejects_junk(tmp_path):
     s = _settings(tmp_path)
@@ -187,3 +206,9 @@ def test_terms_dialog_modes_and_help_menu(app, window):
     assert [b.text() for b in view.findChildren(QtWidgets.QPushButton)] == ["Close"]
     help_menu = next(a.menu() for a in window.menuBar().actions() if a.text() == "&Help")
     assert "Terms, privacy and licence..." in [a.text() for a in help_menu.actions()]
+
+
+@pytest.mark.parametrize("dim", ["air", "ground", "surface", "subsurface"])
+def test_unknown_frame_has_no_hole(app, dim):
+    from PySide6.QtCore import QPointF
+    assert symbols.frame_path("U", dim, 10).contains(QPointF(0, 0))
