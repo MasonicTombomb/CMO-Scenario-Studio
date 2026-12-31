@@ -6,7 +6,7 @@ Version 2026-12-30. Please read this once. In short: the studio is free, comes w
 ## 1. What this is
 
 CMO Scenario Studio ("the studio") is a free, open-source editor for scenarios for *Command: Modern Operations*
-("CMO"). It is made by an individual, Tom Scott, and is **not affiliated with or endorsed by** Matrix Games,
+("CMO"). It is made by an individual, the GitHub user MasonicTombomb, and is **not affiliated with or endorsed by** Matrix Games,
 Slitherine or WarfareSims. *Command: Modern Operations* and its databases belong to their owners. The studio reads
 the databases from **your own** CMO installation and does not copy or share them. You need your own licence for CMO.
 
