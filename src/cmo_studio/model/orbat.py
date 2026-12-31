@@ -108,7 +108,7 @@ def report_from_unit(p: Project, observer: str, u: Unit, confidence: str = "know
     where = host or u
     return IntelReport(observer=observer, target=u.side, unit=u.id, confidence=confidence, type=u.type,
                        dbid=u.dbid, db_name=u.db_name or u.name, count=max(1, u.count),
-                       lat=round(where.lat, 4), lon=round(where.lon, 4))
+                       lat=round(where.lat, 4), lon=round(where.lon, 4), loadout=u.loadout or 0)
 
 
 def map_marks(p: Project) -> list[dict]:

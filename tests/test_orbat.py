@@ -1,5 +1,6 @@
 """Order of battle tree, availability and the intelligence picture."""
 import os
+from pathlib import Path
 
 import pytest
 
@@ -132,8 +133,8 @@ def test_damaged_units_start_damaged(lua_dll):
 def test_balance_and_history():
     p, blue, red = _scenario()
     analyst = compare.Analyst()
-    a, unknown = analyst.tally(compare.actual(p, blue.id))
-    b, _ = analyst.tally(compare.actual(p, red.id))
+    a, unknown, _ = analyst.tally(compare.actual(p, blue.id))
+    b, _, _ = analyst.tally(compare.actual(p, red.id))
     assert compare.balance(a, b) == [("Surface ships", 1, 7, "1 : 7.0")] and unknown == 1
     assert compare.believed(p, blue.id, red.id) == []
     p.events.append(Event(name="Arrive", triggers=[Trigger("StudioAtTime", {"Time": p.clock.start})],
@@ -153,11 +154,12 @@ def test_edited_report_never_uses_the_real_class(database):
     report.dbid, report.db_name = 0, "Fishing boat"
     p.intel.append(report)
     analyst = compare.Analyst(database)
-    seen, unknown = analyst.tally(compare.believed(p, blue.id, red.id))
+    seen, unknown, _ = analyst.tally(compare.believed(p, blue.id, red.id))
     assert seen == {"Surface ships": 7} and unknown == 7
-    truth, _ = analyst.tally(compare.actual(p, red.id))
+    truth, _, _ = analyst.tally(compare.actual(p, red.id))
     assert truth["Radars"] > 0 and truth["Surface combatants"] == 7
-    assert any(k.startswith("Anti-air missiles") for k in truth) and any(k.startswith("Anti-ship") for k in truth)
+    assert any(k.startswith("Anti-air expected hits") for k in truth) and truth["Anti-ship: longest weapon range, nm"] > 0
+    assert truth["Radars: longest range, nm"] > 0
     decoy = database.search("Submarine", "False Contact", limit=1)[0]
     assert analyst.capability(compare.Item("Submarine", decoy.id, decoy.name, 1)) == ""
 
@@ -186,6 +188,43 @@ def test_damaged_base_still_takes_its_aircraft(lua_dll):
     check = ("local n = 0 for _, u in pairs(MOCK.units) do if u.base then n = n + 1 end "
              "if u.name == 'Blue One' then assert(u.damage.dp == 100) end end assert(n == 2, n)")
     assert dry_run_build(p, lua_dll, after=check).errors == []
+
+
+def test_reported_aircraft_loadout_is_assumed_without_looking_at_the_truth(database):
+    p, blue, red = _scenario()
+    jet = database.search("Aircraft", "F-35A Lightning", limit=1)[0]
+    options = database.loadouts(jet.id, combat_only=True)
+    analyst = compare.Analyst(database)
+    seen = []
+    for real in (options[0].id, options[-1].id):          # whatever it really carries...
+        p.units = [Unit(side=red.id, type="Aircraft", dbid=jet.id, db_name=jet.name, loadout=real, count=4)]
+        report = orbat.report_from_unit(p, blue.id, p.units[0])
+        assert report.loadout == real
+        report.loadout = 0                                # ...an unreported loadout gives the same answer
+        p.intel = [report]
+        totals, unknown, assumed = analyst.tally(compare.believed(p, blue.id, red.id))
+        seen.append(totals)
+        assert (unknown, assumed) == (0, 4)
+    assert seen[0] == seen[1] and seen[0]["Anti-air expected hits on aircraft (rated)"] > 0
+    assert seen[0]["Fighter and multirole aircraft"] == 4
+
+
+def test_damage_that_does_not_take_is_reported(lua_dll):
+    p, blue, red = _scenario()
+    p.units[0].status = "damaged"
+    p.events.append(Event(name="E", actions=[Action("SpawnUnit", {"Unit": p.units[1].id})]))
+    p.units[1].status, p.units[1].reserve = "damaged", True
+    check = ("ScenEdit_SetUnitDamage = function() return true end local said = false local log = StudioLog "
+             "StudioLog = function(m) if m:find('could not be damaged') then said = true end end "
+             "StudioSpawn('%s') assert(said, 'silent')" % p.units[1].id)
+    assert all("no trigger" in e for e in dry_run_build(p, lua_dll, after=check).errors)
+
+
+def test_damage_check_project_builds(lua_dll):
+    path = Path(__file__).resolve().parents[1] / "examples" / "Damage check.cmoproj"
+    p = Project.load(path)
+    assert [str(i) for i in validate(p) if i.level != "info"] == []
+    assert dry_run_build(p, lua_dll).errors == []
 
 
 def test_tabs(tmp_path):

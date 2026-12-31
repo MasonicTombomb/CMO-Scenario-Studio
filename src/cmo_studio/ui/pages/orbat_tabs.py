@@ -179,7 +179,7 @@ class TreeTab(QWidget):
 
 
 COLUMNS = ["About", "Type", "Equipment", "Count", "Confidence", "Latitude", "Longitude", "Actual unit", "As of",
-           "Source", "Notes", "Show on map"]
+           "Source", "Notes", "Show on map", "Loadout"]
 _TEXT = {2: "db_name", 3: "count", 5: "lat", 6: "lon", 8: "as_of", 9: "source", 10: "notes"}
 
 
@@ -211,7 +211,6 @@ class IntelTab(QWidget):
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
-        self.table.horizontalHeader().setStretchLastSection(True)
         self.table.itemChanged.connect(self._cell)
         lay.addWidget(self.table)
 
@@ -245,6 +244,10 @@ class IntelTab(QWidget):
                     item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
                     item.setCheckState(Qt.CheckState.Checked if r.mark else Qt.CheckState.Unchecked)
                 self.table.setItem(row, c, item)
+            db = self.page.ctx.db
+            if r.type == "Aircraft" and r.dbid and db:
+                names = [(0, "(not reported)")] + [(x.id, x.name) for x in db.loadouts(r.dbid)]
+                self.table.setCellWidget(row, 12, self._combo(r.id, "loadout", names, r.loadout))
             self.table.setCellWidget(row, 4, self._combo(r.id, "confidence",
                                                          list(orbat.CONFIDENCE.items()), r.confidence))
             if unit is None:        # a false report: its side and type are free to choose
@@ -254,7 +257,7 @@ class IntelTab(QWidget):
                     r.id, "target", [(s.id, s.name) for s in p.sides if s.id != sid], r.target))
                 self.table.setCellWidget(row, 1, self._combo(r.id, "type", [(t, t) for t in UNIT_TYPES], r.type))
         self.table.resizeColumnsToContents()
-        for c, width in ((0, 110), (1, 120), (4, 120)):     # room for the drop-down boxes
+        for c, width in ((0, 110), (1, 120), (4, 120), (12, 260)):     # room for the drop-down boxes
             self.table.setColumnWidth(c, width)
         self.table.blockSignals(False)
 
@@ -274,6 +277,7 @@ class IntelTab(QWidget):
             setattr(r, field, value)
             if field in ("db_name", "type"):        # one step, so undo cannot keep the true class's weapons
                 r.dbid = self._class_id(r)
+                r.loadout = 0
 
     def _cell(self, item: QTableWidgetItem) -> None:
         rid = self.table.item(item.row(), 0).data(_ID)

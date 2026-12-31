@@ -281,16 +281,29 @@ local function addOne(u, i)
 end
 
 -- Pre-damage runs once everything is built, so a damaged base still takes its aircraft.
+local function damagePoints(guid, keys)
+  for _, key in ipairs(keys) do      -- one pcall each: a wrong name can raise
+    local ok, v = pcall(function() return tonumber(ScenEdit_GetUnit({ guid = guid }).damage[key]) end)
+    if ok and v then return v end
+  end
+end
+
 local function buildDamage()
   for _, u in ipairs(D.UNITS) do
     for i, guid in ipairs(u.damage and B.guids[u.id] or {}) do
-      local full
-      for _, key in ipairs({ 'startdp', 'STARTDP' }) do      -- one pcall each: a wrong name can raise
-        local ok, v = pcall(function() return tonumber(ScenEdit_GetUnit({ guid = guid }).damage[key]) end)
-        full = full or (ok and v)
-      end
-      if not full or not try(ScenEdit_SetUnitDamage, { guid = guid, dp = full * (100 - u.damage) / 100 }) then
+      local full = damagePoints(guid, { 'startdp', 'STARTDP' })
+      -- In game (checked on a 25% case) dp is the damage dealt, though the Lua docs call it the points left.
+      local hit = full and full * u.damage / 100
+      local want = hit and full - hit
+      if full == 0 then
+        warn(unitName(u, i) .. ': has no damage points, so it cannot start damaged')
+      elseif not hit or not try(ScenEdit_SetUnitDamage, { guid = guid, dp = hit }) then
         warn(unitName(u, i) .. ': could not be damaged, built intact')
+      else
+        local now = damagePoints(guid, { 'dp', 'DP' })      -- CMO can accept a call and ignore it: look
+        if not now or math.abs(now - want) > 1 then
+          warn(unitName(u, i) .. ': damage did not take (damage points ' .. tostring(now) .. ')')
+        end
       end
     end
   end

@@ -435,6 +435,7 @@ class IntelReport:
     source: str = ""
     notes: str = ""
     mark: bool = False              # reference point for the observer in the built scenario
+    loadout: int = 0                # aircraft loadout reported; 0 = not reported
 
 
 @dataclass

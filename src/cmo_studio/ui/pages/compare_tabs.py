@@ -72,16 +72,17 @@ class CompareTab(QWidget):
         right = compare.believed(p, a, b) if believed else \
             compare.actual(p, b) + (compare.actual(p, b, True) if more else [])
         try:
-            (ta, ua), (tb, ub) = self._analyst.tally(left), self._analyst.tally(right)
+            (ta, ua, _), (tb, ub, assumed) = self._analyst.tally(left), self._analyst.tally(right)
         except sqlite3.Error as exc:
             self.note.setText(f"The database could not be read: {exc}")
             return
         notes = [] if self.page.ctx.db else ["No database loaded: platforms only."]
         if self.page.ctx.db and (ua or ub):
             notes.append(f"Weapons and sensors unknown for {ua} platform(s) of A and {ub} of B.")
-        if believed:
-            notes.append("Aircraft weapons are not counted for reported forces: a report has no loadout.")
-        notes.append("Numbers of fittings, not a measure of quality. A weapon that can hit several kinds of target is "
+        if assumed:
+            notes.append(f"{assumed} reported aircraft had no loadout reported: a typical one for the class is assumed.")
+        notes.append("Expected hits are the number carried times the database hit chance; they ignore jamming, crew skill and "
+                     "tactics. A weapon that can hit several kinds of target is "
                      "counted in each of those rows.")
         self.note.setText(" ".join(notes))
         self.table.setRowCount(0)
@@ -91,7 +92,7 @@ class CompareTab(QWidget):
         for r, values in enumerate(compare.balance(ta, tb)):
             self.table.insertRow(r)
             for c, v in enumerate(values):
-                item = QTableWidgetItem(f"{v:,}" if isinstance(v, int) else v)
+                item = QTableWidgetItem(v if isinstance(v, str) else f"{v:,.0f}" if v == int(v) else f"{v:,.1f}")
                 if c:
                     item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 self.table.setItem(r, c, item)

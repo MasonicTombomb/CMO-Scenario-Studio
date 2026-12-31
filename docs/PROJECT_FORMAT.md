@@ -47,7 +47,7 @@ of the studio load.
   "key_values": { "KEY": "value" },
   "orbat": [ { "id", "side", "name", "level", "parent" } ],           // order-of-battle tree; unit.orbat = node id
   "intel": [ { "id", "observer", "target", "unit", "confidence", "type", "dbid", "db_name", "count",
-               "lat", "lon", "as_of", "source", "notes", "mark" } ],    // unit "" = false report
+               "lat", "lon", "as_of", "source", "notes", "mark", "loadout" } ],    // unit "" = false report
   "deployments": [ { "id", "unit", "minutes", "what", "place", "notes" } ]  // planning notes
 }
 ```

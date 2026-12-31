@@ -20,6 +20,7 @@ class Item(NamedTuple):
     name: str
     count: int
     loadout: int = 0
+    assume: bool = False            # aircraft with no loadout: take a typical one for its class
 
 
 ROLE_CAPABILITY = {
@@ -29,7 +30,7 @@ ROLE_CAPABILITY = {
     "ASW_HELO": "Maritime patrol and ASW aircraft", "AEW": "AEW, ISR and EW aircraft",
     "ISR": "AEW, ISR and EW aircraft", "EW": "AEW, ISR and EW aircraft", "TANKER": "Tankers",
 }
-GUIDED = {2001, 2012, 8001, 8002, 8003}
+GUIDED = {2001, 2012, 4001, 8001, 8002, 8003}      # torpedoes are rated like other guided weapons
 # guided weapons get a row for each kind of target they can reach (DataWeapon range columns, in this order)
 TARGETS = ("Anti-air", "Anti-ship", "Land attack", "Anti-submarine")
 # other EnumWeaponType -> row; anything else (decoys, tanks, cargo) is not combat power
@@ -54,7 +55,7 @@ def actual(p: Project, side: str, reserves: bool = False) -> list[Item]:
 
 def believed(p: Project, observer: str, side: str) -> list[Item]:
     """From the reports only: never anything looked up from the real units."""
-    return [Item(r.type, r.dbid, r.db_name, max(1, r.count)) for r in reports(p, observer, side)]
+    return [Item(r.type, r.dbid, r.db_name, max(1, r.count), r.loadout, True) for r in reports(p, observer, side)]
 
 
 class Analyst:
@@ -62,7 +63,8 @@ class Analyst:
 
     def __init__(self, db=None):
         self.db = db
-        self._cache: dict[tuple, dict] = {}
+        self._cache: dict[tuple, tuple] = {}
+        self._typical: dict[int, int] = {}
 
     def capability(self, item: Item) -> str:
         """The platform row of one item, or "" if it is not a fighting platform."""
@@ -87,6 +89,19 @@ class Analyst:
             return "Radar sites" if "radar" in mark.icons else "Airfields" if mark.text == "AB" else ""
         return "Ground units"
 
+    def typical_loadout(self, dbid: int) -> int:
+        """A combat loadout of the class that keeps it in the same platform row: the lowest role, then id. 0: none."""
+        if dbid not in self._typical:
+            found = 0
+            entry = self.db.get("Aircraft", dbid) if self.db and dbid else None
+            if entry:
+                usual = ROLE_CAPABILITY.get(detect_role(entry.category, entry.subtype, 0))
+                fits = [(x.role_id, x.id) for x in self.db.loadouts(dbid, combat_only=True)
+                        if ROLE_CAPABILITY.get(detect_role(entry.category, entry.subtype, x.role_id)) == usual]
+                found = min(fits)[1] if fits else 0
+            self._typical[dbid] = found
+        return self._typical[dbid]
+
     def _rows(self, sql: str, dbid: int) -> list:
         import sqlite3
         try:
@@ -94,54 +109,98 @@ class Analyst:
         except sqlite3.Error:           # a table this database does not have
             return []
 
-    def fit(self, item: Item) -> dict[str, int]:
-        """Weapons and sensors of one platform: {row: number}."""
+    def fit(self, item: Item) -> tuple[dict, dict]:
+        """One platform's ({row: amount that adds up}, {row: longest range, nm})."""
         key = (item.type, item.dbid, item.loadout)
-        if key not in self._cache:
-            out: dict[str, int] = {}
-            table = UNIT_TABLES.get(item.type)
-            if self.db and table and item.dbid:
-                sources = [("on mounts", f"{table}Mounts l join DataMountWeapons c on c.ID = l.ComponentID", item.dbid),
-                           ("in magazines", f"{table}Magazines l join DataMagazineWeapons c on c.ID = l.ComponentID",
-                            item.dbid)]
-                if item.loadout:
-                    sources.append(("on aircraft", "DataLoadoutWeapons c", item.loadout))
-                for where, joins, ident in sources:
-                    first = "c" if joins.startswith("DataLoadout") else "l"
-                    reach = ", ".join(f"coalesce(w.{c}RangeMax, 0) > 0" for c in ("Air", "Surface", "Land", "Subsurface"))
-                    for kind, *hits, n in self._rows(
-                            f"select w.Type, {reach}, sum(r.DefaultLoad) from {joins} "
-                            "join DataWeaponRecord r on r.ID = c.ComponentID join DataWeapon w on w.ID = r.ComponentID "
-                            f"where {first}.ID = ? group by w.Type, {reach}", ident):
-                        if kind in GUIDED:
-                            names = [f"{t} missiles and guided weapons" for t, hit in zip(TARGETS, hits) if hit] or \
-                                ["Other guided weapons"]
-                        else:
-                            names = [WEAPON_KINDS[kind]] if kind in WEAPON_KINDS else []
-                        for name in names if n else []:
-                            row = f"{name} {where}"
-                            out[row] = out.get(row, 0) + n
-                for kind, n in self._rows(f"select s.Type, count(*) from {table}Sensors l join DataSensor s "
-                                          "on s.ID = l.ComponentID where l.ID = ? group by s.Type", item.dbid):
+        if key in self._cache:
+            return self._cache[key]
+        total: dict = {}
+        best: dict = {}
+        table = UNIT_TABLES.get(item.type)
+        if self.db and table and item.dbid:
+            sources = [("on mounts", f"{table}Mounts l join DataMountWeapons c on c.ID = l.ComponentID", "l", item.dbid),
+                       ("in magazines", f"{table}Magazines l join DataMagazineWeapons c on c.ID = l.ComponentID", "l",
+                        item.dbid)]
+            if item.loadout:
+                sources.append(("on aircraft", "DataLoadoutWeapons c", "c", item.loadout))
+            for where, joins, first, ident in sources:
+                self._weapons(joins, first, ident, where, total, best)
+            sensors = [f"{table}Sensors l join DataSensor s on s.ID = l.ComponentID",
+                       f"{table}Mounts l join DataMountSensors m on m.ID = l.ComponentID "
+                       "join DataSensor s on s.ID = m.ComponentID"]
+            for joins in sensors:
+                for kind, n, reach in self._rows(f"select s.Type, count(*), max(s.RangeMax) from {joins} "
+                                                 "where l.ID = ? group by s.Type", item.dbid):
                     row = "Sonars" if 5000 <= (kind or 0) < 5900 else SENSOR_KINDS.get(kind)
                     if row:
-                        out[row] = out.get(row, 0) + n
-            self._cache[key] = out
-        return self._cache[key]
+                        total[row] = total.get(row, 0) + n
+                        if row in ("Radars", "Sonars") and reach:
+                            name = f"{row}: longest range, nm"
+                            best[name] = max(best.get(name, 0), reach)
+            if item.type in ("Ship", "Submarine"):
+                for (points,) in self._rows(f"select DamagePoints from {table} where ID = ?", item.dbid):
+                    if points:
+                        total["Damage points (ships and submarines)"] = points
+        self._cache[key] = total, best
+        return total, best
 
-    def tally(self, items: list[Item]) -> tuple[dict[str, int], int]:
-        """({row: total}, platforms whose weapons and sensors are unknown)."""
-        out: dict[str, int] = {}
-        unknown = 0
+    def _weapons(self, joins: str, first: str, ident: int, where: str, total: dict, best: dict) -> None:
+        ranges = ", ".join(f"w.{c}RangeMax" for c in ("Air", "Surface", "Land", "Subsurface"))
+        poks = ", ".join(f"w.{c}PoK" for c in ("Air", "Surface", "Land", "Subsurface"))
+        rows = self._rows(f"select w.Type, w.TorpedoRangeCruise, w.TorpedoRangeFull, {ranges}, {poks}, "
+                          f"sum(r.DefaultLoad) from {joins} join DataWeaponRecord r on r.ID = c.ComponentID "
+                          f"join DataWeapon w on w.ID = r.ComponentID where {first}.ID = ? group by w.ID", ident)
+        for kind, cruise, full, *rest, n in rows:
+            if not n:                       # listed on the class but none carried
+                continue
+            if kind in WEAPON_KINDS or kind == 4001:
+                name = f"{WEAPON_KINDS.get(kind, 'Torpedoes')} {where}"
+                total[name] = total.get(name, 0) + n
+            if kind not in GUIDED:
+                continue
+            reaches, odds, any_target = rest[:4], rest[4:], False
+            for i, target in enumerate(TARGETS):
+                reach, pok = reaches[i] or 0, odds[i] or 0
+                if kind == 4001 and pok:    # a torpedo's run may be given only in its own range columns
+                    reach = max(reach, cruise or 0, full or 0)
+                if not reach:
+                    continue
+                any_target = True
+                name = f"{target} weapons {where}"
+                total[name] = total.get(name, 0) + n
+                if pok:
+                    name = f"{target} expected hits {where} (rated)"
+                    total[name] = total.get(name, 0) + n * pok / 100
+                else:
+                    name = f"{target} weapons {where} with no rating"
+                    total[name] = total.get(name, 0) + n
+                name = f"{target}: longest weapon range, nm"
+                best[name] = max(best.get(name, 0), reach)
+            if not any_target:
+                name = f"Other guided weapons {where}"
+                total[name] = total.get(name, 0) + n
+
+    def tally(self, items: list[Item]) -> tuple[dict, int, int]:
+        """({row: value}, platforms of unknown class, aircraft given an assumed loadout)."""
+        out: dict = {}
+        unknown = assumed = 0
         for item in items:
             row = self.capability(item)
             if row:
                 out[row] = out.get(row, 0) + item.count
             if not (self.db and item.dbid):
                 unknown += item.count
-            for name, n in self.fit(item).items():
+            elif item.assume and item.type == "Aircraft" and not item.loadout:
+                typical = self.typical_loadout(item.dbid)
+                if typical:
+                    item = item._replace(loadout=typical)
+                    assumed += item.count
+            total, best = self.fit(item)
+            for name, n in total.items():
                 out[name] = out.get(name, 0) + n * item.count
-        return out, unknown
+            for name, reach in best.items():
+                out[name] = max(out.get(name, 0), reach)
+        return out, unknown, assumed
 
 
 def ratio(a: int, b: int) -> str:

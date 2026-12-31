@@ -116,7 +116,7 @@ end
 function ScenEdit_SetUnitDamage(t)
   local u = MOCK.units[t.guid]
   need(u and tonumber(t.dp), 'SetUnitDamage: needs a unit and dp')
-  u.damage.dp = t.dp
+  u.damage.dp = u.damage.startdp - t.dp     -- as CMO behaves: dp is the damage dealt
   return u
 end
 function ScenEdit_SetUnit(t)

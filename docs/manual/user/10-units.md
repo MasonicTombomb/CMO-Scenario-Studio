@@ -120,7 +120,8 @@ groups in CMO (use formations for that).
 
 **Availability** in the unit inspector is Operational, Damaged, Under repair or Unavailable. Under repair and
 Unavailable units, and anything they host, are left out of the built scenario. A Damaged unit starts with the
-**Damage** percentage of its damage points gone. Fires and flooding are not set. For reserves, tick **Reinforcement**.
+**Damage** percentage of its damage points gone. Fires and flooding are not set. Some units, such as SAM
+battalions, have no damage points and cannot start damaged; the build report says so. For reserves, tick **Reinforcement**.
 
 ## Intelligence picture
 
@@ -139,7 +140,12 @@ what CMO's sensors and AI detect.
 The **Force comparison** tab counts platforms, weapons and sensors for two sides and shows the ratio for each. Weapons
 are split into those on mounts, on aircraft (their loadout) and in magazines. **Side B as A believes it** counts side B
 from side A's intelligence reports. A report whose equipment is not exactly a database class name is counted as a
-platform only. These are numbers of fittings, not a measure of quality, and there is no overall score.
+platform only.
+
+Beside the counts are quality measures from the database: **expected hits** (weapons carried times their hit chance),
+the **longest range** of weapons, radars and sonars, and damage points. They ignore jamming, crew skill and tactics,
+and there is no overall score. A reported aircraft with no **Loadout** on the Intelligence tab is given a typical one
+for its class, never the real unit's.
 
 ## Deployment history
 

@@ -147,8 +147,16 @@ function StudioSpawn(id)
           local ok2, v = pcall(function() return tonumber(ScenEdit_GetUnit({ guid = u.guid }).damage[key]) end)
           full = full or (ok2 and v)
         end
-        local done = full and pcall(ScenEdit_SetUnitDamage, { guid = u.guid, dp = full * (100 - r.damage) / 100 })
-        if not done then StudioLog(spec.name .. ': could not be damaged') end
+        -- dp is the damage dealt (see Studio_Builder)
+        local done = full and full > 0 and pcall(ScenEdit_SetUnitDamage, { guid = u.guid, dp = full * r.damage / 100 })
+        local now = nil
+        for _, key in ipairs({ 'dp', 'DP' }) do
+          local ok3, v = pcall(function() return tonumber(ScenEdit_GetUnit({ guid = u.guid }).damage[key]) end)
+          now = now or (ok3 and v)
+        end
+        if not done or not now or math.abs(now - full * (100 - r.damage) / 100) > 1 then
+          StudioLog(spec.name .. ': could not be damaged')
+        end
       end
       for _, mission in ipairs(r.missions or {}) do pcall(ScenEdit_AssignUnitToMission, u.guid, mission) end
     else

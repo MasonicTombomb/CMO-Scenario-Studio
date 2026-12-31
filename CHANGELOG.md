@@ -8,7 +8,8 @@
 - **Equipment availability:** units can be Damaged (start the scenario damaged), Under repair or
   Unavailable (not built).
 - **Force comparison** of platforms, weapons and sensors, actual or as one side believes it, with ratios per
-  capability (*Force comparison* tab).
+  capability (*Force comparison* tab), with expected hits and longest ranges from the database. Intelligence
+  reports can give an aircraft's loadout.
 - **Deployment history:** arrivals and departures from the scenario, plus your own notes (*Deployment* tab).
 - The project format is now version 2; older versions of the studio warn before dropping the new fields.
 - **NATO map symbols now show what each unit is**, from its database category and type: APP-6 style icons for ground
