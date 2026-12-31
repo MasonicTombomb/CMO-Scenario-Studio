@@ -12,6 +12,7 @@ import re
 from collections import Counter, defaultdict
 from typing import TYPE_CHECKING
 
+from ..model.orbat import buildable
 if TYPE_CHECKING:  # pragma: no cover
     from ..model.project import Project, Side, Variant
 
@@ -136,6 +137,7 @@ def _clean_class(name: str) -> str:
 
 def oob_html(project: "Project", side_id: str, skip_infrastructure: bool = True) -> str:
     """An order-of-battle list (h4 per category, bullet per class) for a briefing."""
+    project = buildable(project)
     groups: dict[str, Counter] = defaultdict(Counter)
     for u in project.units:
         if u.side != side_id:

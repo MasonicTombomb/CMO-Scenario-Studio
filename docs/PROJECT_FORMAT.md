@@ -7,7 +7,7 @@ of the studio load.
 ```jsonc
 {
   "format": "cmo-scenario-studio",
-  "version": 1,
+  "version": 2,
   "meta":    { "title", "folder_name", "file_prefix", "author", "inspired_by", "setting", "location", "db_file",
                "complexity", "difficulty", "hypothetical_note", "description_html", "auto_header", "designer_notes" },
   "clock":   { "start": "2030-05-12T04:00:00", "duration_days", "duration_hours", "duration_minutes" },   // Zulu
@@ -17,14 +17,14 @@ of the studio load.
   "sides":   [ { "id", "name", "tag", "color", "awareness", "proficiency", "computer_only", "start_score",
                  "doctrine": { "use_nuclear_weapons": "no", ... },
                  "postures": { "<other side id>": "F|N|U|H" },
-                 "briefing_html", "export_briefing",
+                 "briefing_html", "export_briefing", "use_intel",
                  "orders": { "operation", "originator", "classification", "situation", "mission", "intent",
                              "concept", "enemy_assessment", "mlcoa", "mdcoa", "roe", "sustainment", "command",
                              "exact_positions" } } ],     // briefing pack text; empty = generated
   "units":   [ { "id", "side", "type", "dbid", "db_name", "name", "count", "lat", "lon",
                  "altitude", "depth", "heading", "speed",            // null = default
                  "host", "loadout", "radar_active", "sonar_active", "hold_position", "autodetectable",
-                 "proficiency", "reserve", "group", "notes", "extra": { },
+                 "proficiency", "reserve", "group", "notes", "orbat", "status", "damage", "extra": { },
                  "course": null | { "waypoints": [ { "lat", "lon", "altitude", "speed", "depth",   // m, kn, m; null = no change
                                                      "name", "radar", "sonar", "ecm", "weapons", "engage",
                                                      "wait_minutes", "signal", "arrive_minutes" } ],
@@ -44,12 +44,18 @@ of the studio load.
                     "params": { }, "alt_step_m", "mirror", "jitter", "seed", "set_heading", "keep_on_station",
                     "group_in_cmo", "station_type": "Rotating|Fixed", "sprint_drift", "notes" } ],
   "variants":[ { "id", "name", "key", "computer_sides": [ids], "scen_suffix", "description_html" } ],
-  "key_values": { "KEY": "value" }
+  "key_values": { "KEY": "value" },
+  "orbat": [ { "id", "side", "name", "level", "parent" } ],           // order-of-battle tree; unit.orbat = node id
+  "intel": [ { "id", "observer", "target", "unit", "confidence", "type", "dbid", "db_name", "count",
+               "lat", "lon", "as_of", "source", "notes", "mark" } ],    // unit "" = false report
+  "deployments": [ { "id", "unit", "minutes", "what", "place", "notes" } ]  // planning notes
 }
 ```
 
 ## Values
 
+- `units[].status`: `""` (operational), `damaged` (starts with `damage` percent of its damage points gone), `repair` and `unavailable` (not built, nor what
+  they host). `intel[].confidence`: `known`, `suspected`, `estimated`; no report means unknown.
 - `units[].type`: `Aircraft`, `Ship`, `Submarine`, `Facility`, `GroundUnit`.
 - `units[].course.waypoints[]`: settings apply on the leg flown *to* the waypoint. `radar`, `sonar`, `ecm`:
   `""` (no change), `active`, `passive`; `weapons`: `""`, `free`, `tight`, `hold`; `engage`: `""`, `leave` (may leave

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Order of battle tree:** organise each side as Fleet, Task group, Squadron and so on (*ORBAT tree* tab).
+- **Intelligence picture:** record what each side knows about the others, with confidence and false reports
+  (*Intelligence* tab). Briefings can use it instead of the truth, and reports can be marked on that side's map.
+- **Equipment availability:** units can be Damaged (start the scenario damaged), Under repair or
+  Unavailable (not built).
+- **Force comparison** of platforms, weapons and sensors, actual or as one side believes it, with ratios per
+  capability (*Force comparison* tab).
+- **Deployment history:** arrivals and departures from the scenario, plus your own notes (*Deployment* tab).
+- The project format is now version 2; older versions of the studio warn before dropping the new fields.
 - **NATO map symbols now show what each unit is**, from its database category and type: APP-6 style icons for ground
   units and air defence (including riflemen and combat swimmers), role letters for aircraft, hull codes for ships,
   echelon and installation marks. NATO markers are larger. All are listed in `docs/NATO-symbols.pdf`.

@@ -109,6 +109,44 @@ The **Units** tab lists every unit in one table. It is the fastest way to find, 
 Right-click the table for the same commands plus **Show on map**, **Assign callsigns...** and **Save as unit
 template...**.
 
+## Order of battle tree
+
+The **ORBAT tree** tab arranges each side's forces in formations, for example Fleet, Task group, Squadron, Flight.
+**Add formation** adds under the selected one, **Add units** fills it, and **Build from groups and bases** makes a
+starting tree. Removing a formation moves its contents up a level. The tree is for planning: it does not create
+groups in CMO (use formations for that).
+
+## Availability
+
+**Availability** in the unit inspector is Operational, Damaged, Under repair or Unavailable. Under repair and
+Unavailable units, and anything they host, are left out of the built scenario. A Damaged unit starts with the
+**Damage** percentage of its damage points gone. Fires and flooding are not set. For reserves, tick **Reinforcement**.
+
+## Intelligence picture
+
+The **Intelligence** tab records what one side knows about the others. **Report actual units** starts from the truth;
+change the class, count, position or confidence to degrade it. **Add false report** invents something. Anything with
+no report is unknown.
+
+Tick **Briefings use this picture** and that side's briefing pack and enemy order of battle show the reports, never
+the real units. Text you wrote yourself (enemy assessment, courses of action, event names used as codewords) is not
+filtered. Briefing text already saved on the Briefings tab does not change by itself: generate it again after
+ticking the box. **Show on map** adds a reference point, such as *SUSPECTED SA-20*, for that side only. It does not change
+what CMO's sensors and AI detect.
+
+## Force comparison
+
+The **Force comparison** tab counts platforms, weapons and sensors for two sides and shows the ratio for each. Weapons
+are split into those on mounts, on aircraft (their loadout) and in magazines. **Side B as A believes it** counts side B
+from side A's intelligence reports. A report whose equipment is not exactly a database class name is counted as a
+platform only. These are numbers of fittings, not a measure of quality, and there is no overall score.
+
+## Deployment history
+
+The **Deployment** tab lists arrivals from **Spawn unit** events and departures from courses. **Add entry** records
+your own (arrives, departs, relocates, becomes operational). Your entries are notes: they change nothing in the
+scenario.
+
 ## Editing many units at once
 
 Select several units on the Units tab and click **Edit selected...** ([[Ctrl+Shift+E]]).

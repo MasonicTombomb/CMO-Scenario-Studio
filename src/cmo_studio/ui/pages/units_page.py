@@ -5,14 +5,17 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QHeaderView, QInputDialog, QLineEdit,
-                             QMessageBox, QPushButton, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout,
-                             QWidget)
+                             QMessageBox, QPushButton, QSplitter, QTableWidget, QTableWidgetItem, QTabWidget,
+                             QVBoxLayout, QWidget)
 
 from ...model.enums import UNIT_TYPES
+from ...model.orbat import STATUS
 from ..forms import UnitForm
 from ..hints import attach_empty_hint, explain_disabled
 from ..widgets import IdCombo, PickerDialog
 from .base import AppContext, Page
+from .compare_tabs import CompareTab, HistoryTab
+from .orbat_tabs import IntelTab, TreeTab
 
 COLUMNS = ["Name", "Side", "Type", "Class (database)", "DBID", "Count", "Starts at", "Group", "Loadout", "Flags"]
 
@@ -32,7 +35,19 @@ class UnitsPage(Page):
 
     def __init__(self, ctx: AppContext, parent=None):
         super().__init__(ctx, parent)
-        lay = QVBoxLayout(self)
+        self.tabs = QTabWidget()
+        outer = QVBoxLayout(self)
+        outer.addWidget(self.tabs)
+        units = QWidget()
+        lay = QVBoxLayout(units)
+        self.tabs.addTab(units, "Units")
+        self.tree_tab, self.intel_tab = TreeTab(self), IntelTab(self)
+        self.tabs.addTab(self.tree_tab, "ORBAT tree")
+        self.tabs.addTab(self.intel_tab, "Intelligence")
+        self.compare_tab, self.history_tab = CompareTab(self), HistoryTab(self)
+        self.tabs.addTab(self.compare_tab, "Force comparison")
+        self.tabs.addTab(self.history_tab, "Deployment")
+        self.tabs.currentChanged.connect(lambda *_: self.refresh())
         row = QHBoxLayout()
         self.filter = QLineEdit()
         self.filter.setPlaceholderText("Filter by name, class, group...")
@@ -121,6 +136,10 @@ class UnitsPage(Page):
     def refresh(self) -> None:
         self.refresh_table()
         self.form.set_unit(self.doc.selection if self.project.unit(self.doc.selection) else "")
+        self.tree_tab.refresh()
+        self.intel_tab.refresh()
+        self.compare_tab.refresh()
+        self.history_tab.refresh()
 
     def refresh_table(self) -> None:
         p = self.project
@@ -142,7 +161,8 @@ class UnitsPage(Page):
                 continue
             host = p.unit(u.host) if u.host else None
             flags = " ".join(x for x, on in (("radar", u.radar_active), ("hold", u.hold_position),
-                                              ("REINF", u.reserve)) if on)
+                                              ("REINF", u.reserve),
+                                              (STATUS.get(u.status, u.status).upper(), u.status)) if on)
             loadout = str(u.loadout or "") if u.type == "Aircraft" else ""
             values = [u.name, p.side_name(u.side), u.type, u.db_name, str(u.dbid), str(u.count),
                       host.name if host else f"{u.lat:.3f}, {u.lon:.3f}", u.group, loadout, flags]

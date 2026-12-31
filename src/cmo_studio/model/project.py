@@ -23,7 +23,7 @@ from typing import Any, Iterator, Optional, get_args, get_origin, get_type_hints
 from .fileio import atomic_write_text
 
 FORMAT_ID = "cmo-scenario-studio"
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 PROJECT_SUFFIX = ".cmoproj"
 
 
@@ -158,6 +158,7 @@ class Side:
     postures: dict[str, str] = field(default_factory=dict)   # other side id -> F/N/U/H
     briefing_html: str = ""
     export_briefing: bool = True
+    use_intel: bool = False             # briefings show this side's intelligence picture, not the truth
     orders: Orders = field(default_factory=Orders)
 
     def file_tag(self) -> str:
@@ -238,6 +239,9 @@ class Unit:
     notes: str = ""
     extra: dict[str, Any] = field(default_factory=dict)  # passed to ScenEdit_SetUnit
     course: Optional[Course] = None    # plotted route (waypoints, departure, what to do at the end)
+    orbat: str = ""                 # id of the order-of-battle node it belongs to
+    status: str = ""                # see model.orbat.STATUS
+    damage: int = 25                # percent of damage points gone at the start, when status is 'damaged'
 
     def display_name(self) -> str:
         return f"{self.name} (x{self.count})" if self.count > 1 else self.name
@@ -404,6 +408,47 @@ class Formation:
 
 
 @dataclass
+class OrbatNode:
+    """One formation in a side's order of battle (Fleet, Task group, Squadron...)."""
+    id: str = field(default_factory=lambda: new_id("o"))
+    side: str = ""
+    name: str = "New formation"
+    level: str = "Task group"
+    parent: str = ""                # node id; '' is top level
+
+
+@dataclass
+class IntelReport:
+    """What one side believes about something of another. It need not be true."""
+    id: str = field(default_factory=lambda: new_id("i"))
+    observer: str = ""              # side id that holds the report
+    target: str = ""                # side id it is about
+    unit: str = ""                  # unit id it is about; '' for a false report
+    confidence: str = "suspected"   # see model.orbat.CONFIDENCE
+    type: str = "Facility"
+    dbid: int = 0
+    db_name: str = ""
+    count: int = 1
+    lat: Optional[float] = None     # None: location not known
+    lon: Optional[float] = None
+    as_of: str = ""
+    source: str = ""
+    notes: str = ""
+    mark: bool = False              # reference point for the observer in the built scenario
+
+
+@dataclass
+class Deployment:
+    """A designer's note of when a unit moves or becomes ready (planning only)."""
+    id: str = field(default_factory=lambda: new_id("d"))
+    unit: str = ""
+    minutes: Optional[int] = 0      # after the scenario start
+    what: str = "Arrives"           # see model.compare.KINDS
+    place: str = ""
+    notes: str = ""
+
+
+@dataclass
 class Variant:
     """An extra build of the same scenario with different computer-controlled sides."""
     id: str = field(default_factory=lambda: new_id("v"))
@@ -437,6 +482,9 @@ class Project:
     formations: list[Formation] = field(default_factory=list)
     key_values: dict[str, str] = field(default_factory=dict)   # initial ScenEdit_SetKeyValue pairs
     forecast: list[WeatherEntry] = field(default_factory=list)
+    orbat: list[OrbatNode] = field(default_factory=list)
+    intel: list[IntelReport] = field(default_factory=list)
+    deployments: list[Deployment] = field(default_factory=list)
 
     # ------------------------------------------------------------------ lookups
     def side(self, sid: str) -> Optional[Side]:
@@ -461,6 +509,9 @@ class Project:
     def formation(self, fid: str) -> Optional[Formation]:
         return next((f for f in self.formations if f.id == fid), None)
 
+    def orbat_node(self, nid: str) -> Optional[OrbatNode]:
+        return next((n for n in self.orbat if n.id == nid), None)
+
     def script(self, name: str) -> Optional[Script]:
         return next((s for s in self.scripts if s.name == name or s.id == name), None)
 
@@ -481,6 +532,9 @@ class Project:
         yield from self.scripts
         yield from self.variants
         yield from self.formations
+        yield from self.orbat
+        yield from self.intel
+        yield from self.deployments
 
     def find(self, oid: str) -> Optional[Any]:
         return next((o for o in self.all_objects() if getattr(o, "id", None) == oid), None)
@@ -507,6 +561,8 @@ class Project:
         self.missions = [m for m in self.missions if m.side != sid]
         self.special_actions = [a for a in self.special_actions if a.side != sid]
         self.formations = [f for f in self.formations if f.side != sid]
+        self.orbat = [n for n in self.orbat if n.side != sid]
+        self.intel = [r for r in self.intel if sid not in (r.observer, r.target)]
         for v in self.variants:
             v.computer_sides = [x for x in v.computer_sides if x != sid]
 
@@ -521,6 +577,10 @@ class Project:
                     doomed.add(u.id)
                     changed = True
         self.units = [u for u in self.units if u.id not in doomed]
+        self.deployments = [d for d in self.deployments if d.unit not in doomed]
+        for r in self.intel:
+            if r.unit in doomed:
+                r.unit = ""      # the side still believes what it was told
         for m in self.missions:
             m.units = [x for x in m.units if x not in doomed]
             m.targets = [x for x in m.targets if x not in doomed]

@@ -13,11 +13,12 @@ from __future__ import annotations
 import html
 import re
 from collections import Counter, defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 
 from .course_plan import CoursePlan, hms, plan_course
 from .enums import HOST_TYPES
+from .orbat import CONFIDENCE, buildable, reports, uses_intel
 from .project import Orders, Project, Unit
 
 MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
@@ -157,6 +158,7 @@ def flight_schedule(p: Project, sid: str, db=None) -> list[Flight]:
 
 def flight_schedule_html(p: Project, sid: str, db=None, title: bool = False) -> str:
     """The schedule as an HTML table (for a CMO briefing, or Annex B of the operation order)."""
+    p = buildable(p)
     flights = flight_schedule(p, sid, db)
     if not flights:
         return "<p>No units of this side have a plotted course.</p>"
@@ -203,8 +205,31 @@ def _inside(lat: float, lon: float, pts) -> bool:
     return inside
 
 
-def orbat_rows(p: Project, sid: str, exact: bool) -> list[tuple[str, str, int, str]]:
-    """(category, equipment, number, where) for a side; sites made of many parts are summed by equipment."""
+def _believed(p: Project, observer: str, sid: str) -> list[Unit]:
+    """The observer's reports about side ``sid`` as stand-in units; the name carries the confidence."""
+    def label(r) -> str:
+        extra = [CONFIDENCE.get(r.confidence, r.confidence).lower(), f"as of {r.as_of}" if r.as_of else "",
+                 f"source: {r.source}" if r.source else ""]
+        return f"{r.db_name} ({', '.join(x for x in extra if x)})"
+
+    return [Unit(side=sid, type=r.type, dbid=r.dbid, name=r.db_name, count=r.count, db_name=label(r),
+                 lat=r.lat if r.lat is not None else 999.0, lon=r.lon if r.lon is not None else 999.0)
+            for r in reports(p, observer, sid)]
+
+
+def orbat_rows(p: Project, sid: str, exact: bool, observer: str = "") -> list[tuple[str, str, int, str]]:
+    """(category, equipment, number, where) for a side; sites made of many parts are summed by equipment.
+
+    With an ``observer`` that uses an intelligence picture, only what that side has been told."""
+    if observer and uses_intel(p, observer):
+        rows: dict[tuple[str, str, str], int] = defaultdict(int)
+        # never name the other side's areas: they would give away what it is doing where
+        own = replace(p, zones=[z for z in p.zones if z.side == observer or z.all_sides])
+        for u in _believed(p, observer, sid):
+            where = "location unknown" if u.lat == 999.0 or u.lon == 999.0 else _location(own, u, exact)
+            rows[(_kind_of(u), u.db_name, where)] += max(1, u.count)
+        return _sorted_rows(rows)
+    p = buildable(p)
     groups: dict[tuple[str, str, str], int] = defaultdict(int)
     for u in p.units:
         if u.side != sid or u.reserve:
@@ -214,6 +239,10 @@ def orbat_rows(p: Project, sid: str, exact: bool) -> list[tuple[str, str, int, s
                                                                      any(x.host == u.id for x in p.units)):
             continue      # runways, taps and sheds are not order of battle
         groups[(kind, u.db_name or u.name, _location(p, u, exact))] += max(1, u.count)
+    return _sorted_rows(groups)
+
+
+def _sorted_rows(groups: dict) -> list[tuple[str, str, int, str]]:
     order = ("Air", "Maritime", "Sub-surface", "Air defence", "Surveillance", "Command", "Land", "Installations")
     return sorted(((k, e, n, w) for (k, e, w), n in groups.items()),
                   key=lambda r: (order.index(r[0]) if r[0] in order else 99, r[1], r[3]))
@@ -227,8 +256,10 @@ def _orbat_table(rows) -> str:
     return ("<table><tr><th>Category</th><th>Equipment</th><th>No.</th><th>Location</th></tr>" + body + "</table>")
 
 
-def _summary_counts(p: Project, sid: str) -> str:
-    c = Counter(_kind_of(u) for u in p.units if u.side == sid and not u.reserve for _ in range(max(1, u.count)))
+def _summary_counts(p: Project, sid: str, observer: str = "") -> str:
+    units = _believed(p, observer, sid) if observer and uses_intel(p, observer) else \
+        [u for u in buildable(p).units if u.side == sid and not u.reserve]
+    c = Counter(_kind_of(u) for u in units for _ in range(max(1, u.count)))
     bits = [f"{n} {k.lower()}" for k, n in c.items() if k != "Installations"]
     return ", ".join(bits) if bits else "no forces"
 
@@ -346,6 +377,7 @@ def _codewords(p: Project, sid: str) -> list[tuple[str, str]]:
             for i, w in enumerate(u.course.waypoints, 1):
                 if w.signal:
                     out.append((w.signal, f"{u.name} has reached {w.name or f'waypoint {i}'}"))
+    own = {k for k, _ in out}
     for e in p.events:
         for c in e.conditions:
             if c.type == "FlagSet" and c.params.get("Key"):
@@ -353,6 +385,8 @@ def _codewords(p: Project, sid: str) -> list[tuple[str, str]]:
         for a in e.actions:
             if a.type == "SetFlag" and a.params.get("Key"):
                 out.append((a.params["Key"], f"set by '{e.name}'"))
+    if uses_intel(p, sid):      # other events' names and flags can give away the enemy's plans
+        out = [(k, v) for k, v in out if k in own]
     seen: dict[str, list[str]] = defaultdict(list)
     for k, v in out:
         if v not in seen[k]:
@@ -372,6 +406,7 @@ def _bases(p: Project, sid: str) -> list[tuple[str, int]]:
 
 def opord_sections(p: Project, sid: str, db=None) -> tuple[list[Section], list[Section]]:
     """The five paragraphs and the annexes, as HTML bodies."""
+    p = buildable(p)
     o: Orders = p.side(sid).orders
     side = p.side_name(sid)
     start, end = p.clock.start_epoch(), _side_end(p)
@@ -379,7 +414,7 @@ def opord_sections(p: Project, sid: str, db=None) -> tuple[list[Section], list[S
     auto = "<p class='auto'>Generated from the scenario.</p>"
 
     # 1 SITUATION
-    enemy = "".join(f"<p><b>{_e(p.side_name(e))}:</b> {_summary_counts(p, e)} assessed in the area. See Annex A.</p>"
+    enemy = "".join(f"<p><b>{_e(p.side_name(e))}:</b> {_summary_counts(p, e, sid)} assessed in the area. See Annex A.</p>"
                     for e in enemy_ids) or "<p>No hostile forces are expected.</p>"
     friendly = f"<p><b>{_e(side)}:</b> {_summary_counts(p, sid)}.</p>" + "".join(
         f"<p><b>{_e(p.side_name(f))} (friendly):</b> {_summary_counts(p, f)}.</p>" for f in friend_ids)
@@ -468,7 +503,7 @@ def opord_sections(p: Project, sid: str, db=None) -> tuple[list[Section], list[S
         " forces are deployed in and around the area of operations and are assessed as capable of contesting it "
         "from H-hour.</p>" + auto))
     for e in enemy_ids:
-        rows = orbat_rows(p, e, exact)
+        rows = orbat_rows(p, e, exact, observer=sid)
         intsum += f"<h3>2. {_e(p.side_name(e))} order of battle</h3>{_orbat_table(rows)}"
         ad = [r for r in rows if r[0] == "Air defence"]
         intsum += "<h3>3. Air defence threat</h3>" + (
@@ -517,6 +552,7 @@ def _leg_details(p: Project, flights: list[Flight]) -> str:
 
 def opord_html(p: Project, sid: str, db=None, number: int = 1) -> str:
     """The complete operation order for a side, as one printable HTML page."""
+    p = buildable(p)
     side = p.side(sid)
     o = side.orders
     banner = (o.classification or DEFAULT_BANNER).replace('"', "'")

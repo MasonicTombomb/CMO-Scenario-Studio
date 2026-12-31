@@ -280,6 +280,22 @@ local function addOne(u, i)
   return guid
 end
 
+-- Pre-damage runs once everything is built, so a damaged base still takes its aircraft.
+local function buildDamage()
+  for _, u in ipairs(D.UNITS) do
+    for i, guid in ipairs(u.damage and B.guids[u.id] or {}) do
+      local full
+      for _, key in ipairs({ 'startdp', 'STARTDP' }) do      -- one pcall each: a wrong name can raise
+        local ok, v = pcall(function() return tonumber(ScenEdit_GetUnit({ guid = guid }).damage[key]) end)
+        full = full or (ok and v)
+      end
+      if not full or not try(ScenEdit_SetUnitDamage, { guid = guid, dp = full * (100 - u.damage) / 100 }) then
+        warn(unitName(u, i) .. ': could not be damaged, built intact')
+      end
+    end
+  end
+end
+
 local function buildUnits()
   for n, u in ipairs(D.UNITS) do
     if n % 25 == 1 then log(1, 'Units %d-%d of %d...', n, math.min(n + 24, #D.UNITS), #D.UNITS) end
@@ -595,6 +611,7 @@ local function build()
   log(1, 'Reference points...'); buildPoints()
   log(1, 'Units...');            buildUnits()
   log(1, 'Formations...');       buildFormations()
+  buildDamage()
   log(1, 'Missions...');         buildMissions()
   log(1, 'Key values...');       buildKeyValues()
   log(1, 'Courses...');          buildCourses()

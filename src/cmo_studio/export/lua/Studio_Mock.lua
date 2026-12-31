@@ -103,7 +103,7 @@ function ScenEdit_AddUnit(s)
   need(tonumber(lat) and tonumber(lon), 'AddUnit: no position for ' .. tostring(s.name))
   local g = guid()
   MOCK.units[g] = { guid = g, name = s.name, side = s.side, type = t, classname = 'DBID ' .. s.dbid, dbid = s.dbid,
-                    latitude = lat, longitude = lon, base = s.base }
+                    latitude = lat, longitude = lon, base = s.base, damage = { startdp = 200, dp = 200 } }
   return MOCK.units[g]
 end
 function ScenEdit_GetUnit(sel)
@@ -112,6 +112,12 @@ function ScenEdit_GetUnit(sel)
     if u.name == sel.name and (sel.side == nil or u.side == sel.side) then return u end
   end
   return nil
+end
+function ScenEdit_SetUnitDamage(t)
+  local u = MOCK.units[t.guid]
+  need(u and tonumber(t.dp), 'SetUnitDamage: needs a unit and dp')
+  u.damage.dp = t.dp
+  return u
 end
 function ScenEdit_SetUnit(t)
   local u = MOCK.units[t.guid]

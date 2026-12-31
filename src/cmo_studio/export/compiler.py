@@ -9,6 +9,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
+from ..model import orbat
 from ..model.enums import WCS_LUA
 from ..model.project import Action, Condition, Event, Project, Trigger, Unit
 from .lua_writer import LuaRaw, lua_long_str, lua_str
@@ -315,6 +316,8 @@ def unit_record(project: Project, u: Unit) -> dict:
             r[key] = True
     if u.proficiency:
         r["prof"] = u.proficiency
+    if u.status == "damaged" and u.damage > 0:
+        r["damage"] = min(int(u.damage), 90)
     if u.extra:
         r["set"] = dict(u.extra)
     return r
@@ -333,6 +336,8 @@ def page_names(project: Project) -> dict:
 
 def compile_build_data(project: Project) -> dict:
     """Everything Build_Scenario.lua needs, as plain Python data (serialised to Lua as ``D``)."""
+    marks = orbat.map_marks(project)         # from the whole project: intelligence may be about anything
+    project = orbat.buildable(project)
     m, c, w, b = project.meta, project.clock, project.weather, project.build
     dt = c.start_dt()
     pages = page_names(project)
@@ -368,7 +373,7 @@ def compile_build_data(project: Project) -> dict:
         for sname in sides:
             rps.append({"side": sname, "name": r.name, "lat": round(r.lat, 6), "lon": round(r.lon, 6),
                         "hl": bool(r.highlighted)})
-    D["RPS"] = rps
+    D["RPS"] = rps + marks
     D["ZONES"] = [{"id": z.id, "name": z.name,
                    "sides": [s.name for s in project.sides] if z.all_sides else [project.side_name(z.side)],
                    "pts": [[round(p[0], 6), round(p[1], 6)] for p in z.points]}

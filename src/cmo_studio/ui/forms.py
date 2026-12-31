@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout
 
 from ..geo import polygon_centroid
 from ..model.enums import HOST_TYPES, PROFICIENCY
+from ..model.orbat import STATUS
 from .pages.base import AppContext, Binder, Page
 from .hints import explain_disabled
 from .widgets import ColorButton, CoordEdit, IdCombo, KeyValueTable, hint_label
@@ -155,6 +156,21 @@ class UnitForm(_Scroll):
             self.prof.addItem(p, p)
         b.combo(self.prof, "proficiency")
         f.addRow("Proficiency:", self.prof)
+        self.status = QComboBox()
+        for key, label in STATUS.items():
+            self.status.addItem(label, key)
+        self.status.setToolTip("Under repair and Unavailable units (and what they host) are not built. "
+                               "Damaged units start with the damage below.")
+        b.combo(self.status, "status")
+        f.addRow("Availability:", self.status)
+        self.damage = QSpinBox()
+        self.damage.setRange(1, 90)
+        self.damage.setSuffix(" %")
+        self.damage.setToolTip("How much of its damage points the unit has lost at the start (status Damaged)")
+        b.spin(self.damage, "damage")
+        self.status.currentIndexChanged.connect(lambda *_: self.damage.setEnabled(self.status.currentData() == "damaged"))
+        self.damage.setEnabled(False)
+        f.addRow("Damage:", self.damage)
         v.addLayout(f)
         self.reserve = b.check(QCheckBox("Reinforcement - not built at start; spawned by an event's "
                                          "'Spawn unit' action"), "reserve")

@@ -228,7 +228,12 @@ class BriefingsPage(Page):
             sides = [s.id for s in p.sides]
         out = []
         for sid in sides:
-            block = H.oob_html(p, sid)
+            viewer = oid if kind == "side" and not own else ""
+            if viewer and p.side(viewer).use_intel:           # never the real order of battle here
+                from ...model.briefing_pack import _orbat_table, orbat_rows
+                block = _orbat_table(orbat_rows(p, sid, p.side(viewer).orders.exact_positions, viewer))
+            else:
+                block = H.oob_html(p, sid)
             if block:
                 out.append(f"<h3>{p.side_name(sid)}</h3>\n{block}")
         self.editor.insertPlainText("\n".join(out) + "\n" if out else "<p>(no units yet)</p>\n")

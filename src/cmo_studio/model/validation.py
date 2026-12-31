@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import html
+
 import re
 from collections import Counter
 from dataclasses import dataclass
 from typing import Optional
 
 from .enums import HOST_TYPES, MISSION_CLASSES, MISSION_NEEDS_ZONE, UNIT_TYPES
+from .orbat import NOT_BUILT, STATUS
 from .project import Project
 
 ERROR, WARNING, INFO = "error", "warning", "info"
@@ -66,9 +69,31 @@ def validate(p: Project, db=None) -> list[Issue]:
         if n > 1:
             add(WARNING, "Units", f"{n} units on {p.side_name(sid)} are called '{name}' "
                                   f"(scripts that find units by name will pick the first).")
+    for r in p.intel:
+        if r.mark and (r.lat is None or r.lon is None):
+            add(WARNING, "Intelligence", f"{p.side_name(r.observer)}: report of '{r.db_name}' is set to show on the map but "
+                "has no position.", r.id)
+    for e in p.events:
+        for t in e.triggers:
+            hit = p.unit(t.params.get("SpecificUnit", "")) if t.type == "UnitDamaged" else None
+            if hit and hit.status == "damaged" and hit.damage >= int(t.params.get("DamagePercent") or 50):
+                add(WARNING, "Events", f"{e.name}: {hit.name} already has that much damage at the start.", e.id)
+    for s in p.sides:
+        if s.use_intel and s.briefing_html:
+            text = html.unescape(s.briefing_html)
+            reported = {r.db_name for r in p.intel if r.observer == s.id}
+            leaked = sorted({re.sub(r"\s+#\d+$", "", u.db_name).strip() for u in p.units
+                             if u.side != s.id and s.postures.get(u.side) in ("H", "U") and u.db_name} - reported)
+            leaked = [n for n in leaked if n and n in text]
+            if leaked:
+                add(WARNING, "Intelligence", f"{s.name}: the saved briefing names units it has no report of "
+                    f"({', '.join(leaked[:5])}). Generate it again.", s.id)
     year = p.scenario_year()
     for u in p.units:
         label = f"{u.name} ({p.side_name(u.side) or '?'})"
+        if u.status in NOT_BUILT:
+            add(WARNING, "Units", f"{label}: {STATUS[u.status].lower()}, so it and anything it hosts is not built; "
+                "events and missions that name it will not find it.", u.id)
         if u.side not in side_ids:
             add(ERROR, "Units", f"{label}: unknown side.", u.id)
         if u.type not in UNIT_TYPES:
