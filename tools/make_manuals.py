@@ -164,7 +164,8 @@ def render_html(key: str) -> str:
         nonlocal n
         attrs = m.group(1)
         if "unnumbered" in attrs:          # '# Title {.unnumbered}': front matter and appendices
-            return f'<h1{attrs.replace("unnumbered", "").replace(' class=""', '')}>{m.group(2)}</h1>'
+            clean = attrs.replace("unnumbered", "").replace(' class=""', "")   # no nested quotes: Python 3.10
+            return f"<h1{clean}>{m.group(2)}</h1>"
         n += 1
         return f'<h1{attrs}><span class="chapter">Chapter {n}</span>{m.group(2)}</h1>'
     body = re.sub(r"<h1([^>]*)>(.*?)</h1>", chap, body)
