@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.13.1 — 2026-12-30
+## 1.13.1 — 2026-12-31
 
 A licensing release. **There is no change you will notice:** your projects, exported scenarios and settings work exactly as
 before.
